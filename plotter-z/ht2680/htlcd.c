@@ -8,9 +8,8 @@
  
   #include <stdlib.h>
   #include <string.h>
-  #include <htlcd.h>
   #include <dos.h>
-
+  #include "htlcd.h"
 
   void ClrGraph(void)
   {
