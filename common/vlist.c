@@ -15,90 +15,90 @@ Vlist* vlNewList() {
     return l;
 }
 
-Vlist* vlPushBack(Vlist* _self, void *pData) {
+Vlist* vlPushBack(Vlist* pList, void *pData) {
     VlistNode *newNode = vlnNewNode(pData);
 
-    if (_self->pHead == NULL) {
-        _self->pHead = _self->pTail = newNode;
+    if (pList->pHead == NULL) {
+        pList->pHead = pList->pTail = newNode;
     }
     else {
-        VlistNode * pTail = _self->pTail;
+        VlistNode * pTail = pList->pTail;
         pTail->pNext = newNode;
         newNode->pPrev = pTail;
-        _self->pTail = newNode;
+        pList->pTail = newNode;
     }
 
-    _self->iSize++;
+    pList->iSize++;
 
-    return _self;
+    return pList;
 }
 
-Vlist* vlPushFront(Vlist* _self, void *pData) {
+Vlist* vlPushFront(Vlist* pList, void *pData) {
     VlistNode *newNode = vlnNewNode(pData);
 
-    if (_self->pHead == NULL) {
-        _self->pHead = _self->pTail = newNode;
+    if (pList->pHead == NULL) {
+        pList->pHead = pList->pTail = newNode;
     }
     else {
-        VlistNode * pHead = _self->pHead;
+        VlistNode * pHead = pList->pHead;
         pHead->pPrev = newNode;
         newNode->pNext = pHead;
-        _self->pHead = newNode;
+        pList->pHead = newNode;
     }
 
-    _self->iSize++;
+    pList->iSize++;
 
-    return _self;
+    return pList;
 }
 
-void* vlPopFront(Vlist* _self) {
+void* vlPopFront(Vlist* pList) {
     VlistNode *pHead;
     void *pData;
 
-    pHead = _self->pHead;
+    pHead = pList->pHead;
 
     if (pHead == NULL) return NULL;
 
     pData = pHead->pData;
 
-    _self->pHead = pHead->pNext;
-    if (_self->pHead) {
-        _self->pHead->pPrev = NULL;
+    pList->pHead = pHead->pNext;
+    if (pList->pHead) {
+        pList->pHead->pPrev = NULL;
     }
     else {
-        _self->pTail = NULL;
+        pList->pTail = NULL;
     }
 
     free(pHead);
-    _self->iSize--;
+    pList->iSize--;
 
     return pData;
 }
 
-void* vlPopBack(Vlist* _self) {
+void* vlPopBack(Vlist* pList) {
     VlistNode *pTail, *prevTail; 
     void * pData;
 
-    if (_self->iSize <= 0) {
+    if (pList->iSize <= 0) {
         return NULL;
     }
 
-    pTail = _self->pTail;
+    pTail = pList->pTail;
     pData = pTail->pData;
 
-    if (_self->iSize == 1) {
-        _self->pHead = NULL;
-        _self->pTail = NULL;
+    if (pList->iSize == 1) {
+        pList->pHead = NULL;
+        pList->pTail = NULL;
         free(pTail);
-        _self->iSize = 0;
+        pList->iSize = 0;
         return pData;
     }
 
     prevTail = pTail->pPrev;
     prevTail->pNext = NULL;
-    _self->pTail = prevTail;
+    pList->pTail = prevTail;
     free(pTail);
-    _self->iSize--;
+    pList->iSize--;
 
     return pData;
 }
@@ -111,15 +111,15 @@ void vlnDestroy(VlistNode* vln, void (* releaseData)(void *)) {
     free(vln);
 }
 
-void vlDestroy(Vlist* _self, void (* releaseData)(void *)) {
+void vlDestroy(Vlist* pList, void (* releaseData)(void *)) {
     VlistNode *n1, *n2;
 
-    n1 = _self->pHead;
+    n1 = pList->pHead;
     while (n1) {
         n2 = n1->pNext;
         vlnDestroy(n1, releaseData);
         n1 = n2;
     }
 
-    free(_self);
+    free(pList);
 }

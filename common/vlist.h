@@ -12,13 +12,13 @@ typedef struct {
 } Vlist;
 
 Vlist*      vlNewList       ();
-Vlist*      vlPushBack      (Vlist* _self, void *pData);
-Vlist*      vlPushFront     (Vlist* _self, void *pData);
-void*       vlPopFront      (Vlist* _self);
-void*       vlPopBack       (Vlist* _self);
-void        vlDestroy       (Vlist* _self, void (* releaseData)(void *));
+Vlist*      vlPushBack      (Vlist* pList, void *pData);
+Vlist*      vlPushFront     (Vlist* pList, void *pData);
+void*       vlPopFront      (Vlist* pList);
+void*       vlPopBack       (Vlist* pList);
+void        vlDestroy       (Vlist* pList, void (* releaseData)(void *));
 
-#define vlPeek(_self)       ((_self)->pTail->pData)
+#define vlPeek(pList)       ((pList)->pTail->pData)
 
 typedef Vlist VQueue;
 #define vqNewQueue                  vlNewList
