@@ -50,7 +50,7 @@ typedef struct {
 
 const char* EzOpCode_GetName(EzOpCode iCode);
 
-typedef struct {
+typedef struct tagEzMachine {
     /* Variables */
     Vlist*          pListVariableName; /* char* */
     PZ_FLOAT*       pVariableValueArray;
@@ -67,6 +67,27 @@ typedef struct {
     EzInstruction*  pInstructions;
 } EzMachine;
 
+/* EzMachine for Interval Arithmetic */
+
+typedef struct tagEzInterval {
+    PZ_FLOAT fLow, fHigh;
+} EzInterval;
+
+#define IntervalSet(ivlDest, ivlSrc) (((ivlDest).fLow = (ivlSrc).fLow), ((ivlDest).fHigh = (ivlSrc).fHigh))
+
+typedef struct tagEzIaMachine {
+    EzInterval*     pVariableValueArray;
+    int             iVariableLength;
+
+    /* Operand Stack */
+    int             iStackLength;
+    int             iStackSize;
+    EzInterval*     pStack;
+
+    /* Instructions */
+    int             iInstructionLength;
+    const EzInstruction* pInstructions;
+} EzIaMachine;
 
 /*================================================
  * Emitter
@@ -100,5 +121,29 @@ int                 EzMachine_GetVariableIndexByView(EzMachine* pVm, const Strin
 void                EzMachine_SetVariableByIndex    (EzMachine* pVm, int iIndex, PZ_FLOAT fValue);
 PZ_FLOAT            EzMachine_GetVariableByIndex    (EzMachine* pVm, int iIndex);
 PZ_FLOAT            EzMachine_Eval                  (EzMachine* pVm);
+
+EzIaMachine*        EzIaMachine_CreateFrom          (const EzMachine* pVm);
+void                EzIaMachine_Destroy             (EzIaMachine* pIaVm);
+void                EzIaMachine_SetVariableByIndex  (EzIaMachine* pIaVm, int iIndex, PZ_FLOAT fLow, PZ_FLOAT fHigh);
+EzInterval*         EzIaMachine_Eval                (EzIaMachine* pIaVm, EzInterval* pIvlOut);
+
+
+/* If building with CodeWarrior for Palm OS */
+#if defined(__MWERKS__) && (defined(__MC68K__) || defined(__PALMOS_TRAPS__))
+/* Manually declare necessary math functions. They are called in MathLib.c */
+double acos(double x);
+double asin(double x);
+double atan(double x);
+double cos(double x);
+double sin(double x);
+double tan(double x);
+double pow(double x, double y);
+double sqrt(double x);
+double log(double x);
+double exp(double x);
+double fabs(double x);
+
+double floor(double x);
+#endif
 
 #endif

@@ -19,15 +19,16 @@ FZ_OBJS	 		= lexer.o parser.o
 FZ_TEST_EXE 	= fz-test.exe
 #----------------------------------------------------
 EZ_SRC_PATH		= evaluator-z
-EZ_OBJS			= emitter.o eval.o
+EZ_OBJS			= emitter.o eval.o interval.o
 EZ_TEST_EXE		= ez-test.exe
+EZ_IA_TEST_EXE	= ez-ia-test.exe
 #----------------------------------------------------
 RZ_SRC_PATH		= renderer-z
 RZ_OBJS			= transform.o render.o
 RZ_TEST_EXE		= rz-test.exe
 #----------------------------------------------------
 SDL_PATH		= plotter-z/sdl/sdl
-PZ_LD_FLAGS		= -L$(SDL_PATH)/lib -lmingw32 -lSDLmain -lSDL # -mwindows
+PZ_LD_FLAGS		= -L$(SDL_PATH)/lib -lmingw32 -lSDLmain -lSDL
 PZ_SDL_OBJS		= pz-sdl.o
 PZ_SDL_SRC_PATH	= plotter-z/sdl
 PZ_SDL_EXE		= pz-sdl.exe
@@ -66,6 +67,9 @@ fz-test: $(FZ_OBJS) $(COMMON_OBJS) fz-test-main.o
 ez-test: $(EZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) ez-test-main.o
 	$(LD) $(EZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) ez-test-main.o -o $(EZ_TEST_EXE)
 
+ez-ia-test: $(EZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) ez-ia-test-main.o
+	$(LD) $(EZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) ez-ia-test-main.o -o $(EZ_IA_TEST_EXE)
+
 rz-test: $(RZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) rz-test-main.o
 	$(LD) $(RZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) rz-test-main.o -o $(RZ_TEST_EXE)
 
@@ -102,8 +106,14 @@ emitter.o: $(EZ_SRC_PATH)/emitter.c $(EZ_SRC_PATH)/ez.h
 eval.o: $(EZ_SRC_PATH)/eval.c $(EZ_SRC_PATH)/ez.h
 	$(CC) $(C_FLAGS) $(EZ_SRC_PATH)/eval.c -o eval.o
 
+interval.o: $(EZ_SRC_PATH)/interval.c $(EZ_SRC_PATH)/ez.h
+	$(CC) $(C_FLAGS) $(EZ_SRC_PATH)/interval.c -o interval.o
+
 ez-test-main.o: $(EZ_SRC_PATH)/ez-test-main.c $(EZ_SRC_PATH)/ez.h
 	$(CC) $(C_FLAGS) -DIS_TEST_PROGRAM $(EZ_SRC_PATH)/ez-test-main.c -o ez-test-main.o
+
+ez-ia-test-main.o: $(EZ_SRC_PATH)/ez-ia-test-main.c $(EZ_SRC_PATH)/ez.h
+	$(CC) $(C_FLAGS) -DIS_TEST_PROGRAM $(EZ_SRC_PATH)/ez-ia-test-main.c -o ez-ia-test-main.o
 
 #====================================================
 # * Target: Renderer-Z Files
