@@ -13,7 +13,6 @@
 
 #include "PlotterZ.h"
 #include "PlotterZ_Rsc.h"
-#include "../../plotter-z/utils/samples.h"
 
 int g_iProjection = PERSPECTIVE;
 

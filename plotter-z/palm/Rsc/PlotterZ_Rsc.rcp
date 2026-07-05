@@ -54,6 +54,15 @@ BEGIN
     BUTTONS "OK"
 END
 
+ALERT ID ConfirmReturnAlert
+    DEFAULTBUTTON 1
+    WARNING
+BEGIN
+    TITLE "Return"
+    MESSAGE "Return to main screen?"
+    BUTTONS "Yes" "No"
+END
+
 FORM ID MainForm AT (0 0 160 160)
 	NOSAVEBEHIND NOFRAME
 	MENUID MainMenuBar

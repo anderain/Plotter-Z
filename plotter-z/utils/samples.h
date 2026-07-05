@@ -7,11 +7,20 @@
 #   endif
 #endif
 
+#if defined(__MWERKS__) && (defined(__MC68K__) || defined(__PALMOS_TRAPS__))
+#   ifndef PLATFORM_PALM_OS
+#       define PLATFORM_PALM_OS 1
+#   endif
+#endif
+
 #ifndef FUNC_TYPE_CARTESIAN
 #   define FUNC_TYPE_CARTESIAN     0
 #endif
 #ifndef FUNC_TYPE_PARAMETRIC
 #   define FUNC_TYPE_PARAMETRIC    1
+#endif
+#ifndef FUNC_TYPE_IMPLICIT
+#   define FUNC_TYPE_IMPLICIT       2
 #endif
 
 #define SAMPLE_PI 3.14159265f
@@ -33,6 +42,7 @@ typedef struct tagPzSample {
 } PzSample;
 
 #define U_V_DOES_NOT_MATTER -1,1,-1,1
+#define Z_DOES_NOT_MATTER -1,1
 
 /*
     <Samples>
@@ -268,6 +278,65 @@ static const PzSample PlotterZSamples[] = {
             "4*cos(u)*sin(u)*(cos(v))^2"
         }
     }
+#ifdef PLATFORM_PALM_OS
+    ,
+    {
+        /* Type */      FUNC_TYPE_IMPLICIT,
+        /* x range */   -7.0f, 7.0f,
+        /* y range */   -7.0f, 7.0f,
+        Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
+        /* name */      "Implicit #1",
+        /* expr */      { "sin(x)-cos(y)", 0, 0 }
+    },
+    {
+        /* Type */      FUNC_TYPE_IMPLICIT,
+        /* x range */   -8.0f, 8.0f,
+        /* y range */   -8.0f, 8.0f,
+        Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
+        /* name */      "Implicit #2",
+        /* expr */      { "sin(x^2+y^2)-cos(x*y)", 0, 0 }
+    },
+    {
+        /* Type */      FUNC_TYPE_IMPLICIT,
+        /* x range */   -8.0f, 8.0f,
+        /* y range */   -8.0f, 8.0f,
+        Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
+        /* name */      "Implicit #3",
+        /* expr */      { "x*y*sin(x*y)*cos(x*y)-(x+y)", 0, 0 }
+    },
+    {
+        /* Type */      FUNC_TYPE_IMPLICIT,
+        /* x range */   -8.0f, 8.0f,
+        /* y range */   -8.0f, 8.0f,
+        Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
+        /* name */      "Implicit #4",
+        /* expr */      { "sin(x^2)+sin(y^2)-1", 0, 0 }
+    },
+    {
+        /* Type */      FUNC_TYPE_IMPLICIT,
+        /* x range */   -8.0f, 8.0f,
+        /* y range */   -8.0f, 8.0f,
+        Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
+        /* name */      "Implicit #5",
+        /* expr */      { "sin(x^2-y^2)-sin(x+y)+cos(x*y)", 0, 0 }
+    },
+    {
+        /* Type */      FUNC_TYPE_IMPLICIT,
+        /* x range */   -8.0f, 8.0f,
+        /* y range */   -8.0f, 8.0f,
+        Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
+        /* name */      "Implicit #6",
+        /* expr */      { "(y-5)*cos(4*sqrt((x-4)^2+y^2))-x*sin(2*sqrt(x^2+y^2))", 0, 0 }
+    },
+    {
+        /* Type */      FUNC_TYPE_IMPLICIT,
+        /* x range */   -8.0f, 8.0f,
+        /* y range */   -8.0f, 8.0f,
+        Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
+        /* name */      "Implicit #7",
+        /* expr */      { "sin(x^2+y^2)-cos(x^2-y^2)", 0, 0 }
+    }
+#endif
 };
 
 #endif

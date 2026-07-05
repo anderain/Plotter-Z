@@ -144,6 +144,7 @@ double exp(double x);
 double fabs(double x);
 
 double floor(double x);
+double ceil(double x);
 #endif
 
 #endif

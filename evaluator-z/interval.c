@@ -476,7 +476,7 @@ EzInterval* IA_Sine(EzInterval* pIvlArg, EzInterval* pIvlOut) {
         PZ_FLOAT peak_low, peak_high, valley_low, valley_high;
         
         peak_low  = ceil((pIvlArg->fLow - PZ_PI / 2.0) / (2.0 * PZ_PI));
-        peak_high = floor((pIvlArg->fHigh - PZ_PI / 2.0) / (PZ_PI));
+        peak_high = floor((pIvlArg->fHigh - PZ_PI / 2.0) / (2.0 * PZ_PI));
         
         if (peak_low <= peak_high) {
             max_val = 1.0; /* Peak */

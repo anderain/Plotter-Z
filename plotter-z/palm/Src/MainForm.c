@@ -532,6 +532,9 @@ static Boolean MainFormDoCommand(UInt16 command) {
 					Camera.vGrid = 15;
 					g_iFuncType = p->iFuncType;
 					switch (p->iFuncType) {
+						case FUNC_TYPE_IMPLICIT:
+						    Utils_StringCopy(g_szImplicit, sizeof(g_szImplicit), p->szExpr[0]);
+							break;
 						case FUNC_TYPE_CARTESIAN:
 							Utils_StringCopy(g_szCartExpr, sizeof(g_szCartExpr), p->szExpr[0]);
 							break;
