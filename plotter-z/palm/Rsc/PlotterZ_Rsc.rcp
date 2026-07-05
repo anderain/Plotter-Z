@@ -168,7 +168,7 @@ FORM ID ImplicitInputForm AT (2 68 156 90)
     DEFAULTBTNID ImplicitCancelButton
 BEGIN
     TITLE "Implicit Function"
-    LABEL "f(x,y)=" AUTOID AT (5 17)
+    LABEL "Enter an equation or inequality here" AUTOID AT (5 17)
     FIELD ID ImplicitExprField AT (3 30 146 40)
         UNDERLINED MAXCHARS 150 HASSCROLLBAR MULTIPLELINES
     BUTTON "OK" ID ImplicitOKButton AT (5 74 40 12)

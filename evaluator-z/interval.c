@@ -258,8 +258,10 @@ EzInterval* EzIaMachine_Eval (EzIaMachine* pIaVm, EzInterval* pIvlOut) {
         }
     }
 
-    IntervalSet(*pIvlOut, pIaVm->pStack[0]);
-
+    /* Workaround: Apply negation here to ensure correct image rendering. */
+    /* IntervalSet(*pIvlOut, pIaVm->pStack[0]); */
+    IA_Not(&pIaVm->pStack[0], pIvlOut);
+    
     return pIvlOut;
 }
 
@@ -381,10 +383,18 @@ EzInterval* IA_Or(EzInterval* pIvlLeft, EzInterval* pIvlRight, EzInterval* pIvlO
 EzInterval* IA_Equal(EzInterval* pIvlLeft, EzInterval* pIvlRight, EzInterval* pIvlOut) {
     if (pIvlLeft->fHigh < pIvlRight->fLow || pIvlLeft->fLow > pIvlRight->fHigh) {
         pIvlOut->fLow = 0.0; pIvlOut->fHigh = 0.0; /* Definitely false */
-    } else if (pIvlLeft->fLow == pIvlLeft->fHigh && pIvlRight->fLow == pIvlRight->fHigh && pIvlLeft->fLow == pIvlRight->fLow) {
-        pIvlOut->fLow = 1.0; pIvlOut->fHigh = 1.0; /* Definitely true */
+    } else if (pIvlLeft->fLow == pIvlRight->fLow && pIvlLeft->fHigh == pIvlRight->fHigh) {
+        pIvlOut->fLow = 1.0; pIvlOut->fHigh = 1.0; /* Same range, definitely equal */
     } else {
-        pIvlOut->fLow = 0.0; pIvlOut->fHigh = 1.0; /* Possibly true or false */
+        PZ_FLOAT rangeL = pIvlLeft->fHigh - pIvlLeft->fLow;
+        PZ_FLOAT rangeR = pIvlRight->fHigh - pIvlRight->fLow;
+        PZ_FLOAT dist = pIvlLeft->fLow - pIvlRight->fLow;
+        if (dist < 0.0f) dist = -dist;
+        if (rangeL < 1e-12f && rangeR < 1e-12f && dist < 1e-12f) {
+            pIvlOut->fLow = 1.0; pIvlOut->fHigh = 1.0; /* Degenerate equal points */
+        } else {
+            pIvlOut->fLow = 0.0; pIvlOut->fHigh = 1.0; /* Possibly true or false */
+        }
     }
     return pIvlOut;
 }

@@ -20,7 +20,7 @@
 #define MAIN_FORM_READY		2
 
 char    g_szCartExpr[CART_EXPR_LENGTH] = "sin(sqr(x^2+y^2))*cos(sqr(x^2+y^2))";
-char    g_szImplicit[CART_EXPR_LENGTH] = "sin(x^2+y^2)-1/2";
+char    g_szImplicit[CART_EXPR_LENGTH] = "sin(x^2+y^2)=0.5";
 char    g_szParmExpr[3][PARM_EXPR_LENGTH] = { "5*sin(u)*cos(v)", "5*sin(u)*sin(v)", "5/2*cos(u)" };
 char    g_szErrMsgLine1[EZ_ERROR_CONTENT_LENGTH] = "";
 char    g_szErrMsgLine2[EZ_ERROR_CONTENT_LENGTH] = "";
@@ -218,7 +218,7 @@ static int ParseAndRenderExpr(void) {
         }
 
         /* Build render tree */
-        g_pRenderNode = Render_Transform(g_pAstCartZ, NULL, "=0");
+        g_pRenderNode = Render_Transform(g_pAstCartZ, NULL, NULL);
     }
 
     if (g_pRenderNode == NULL) return 0;

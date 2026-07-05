@@ -286,7 +286,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -7.0f, 7.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #1",
-        /* expr */      { "sin(x)-cos(y)", 0, 0 }
+        /* expr */      { "sin(x)=cos(y)", 0, 0 }
     },
     {
         /* Type */      FUNC_TYPE_IMPLICIT,
@@ -294,7 +294,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -8.0f, 8.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #2",
-        /* expr */      { "sin(x^2+y^2)-cos(x*y)", 0, 0 }
+        /* expr */      { "sin(x^2+y^2)=cos(x*y)", 0, 0 }
     },
     {
         /* Type */      FUNC_TYPE_IMPLICIT,
@@ -302,7 +302,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -8.0f, 8.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #3",
-        /* expr */      { "x*y*sin(x*y)*cos(x*y)-(x+y)", 0, 0 }
+        /* expr */      { "x*y*sin(x*y)*cos(x*y)=x+y", 0, 0 }
     },
     {
         /* Type */      FUNC_TYPE_IMPLICIT,
@@ -310,7 +310,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -8.0f, 8.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #4",
-        /* expr */      { "sin(x^2)+sin(y^2)-1", 0, 0 }
+        /* expr */      { "sin(x^2)+sin(y^2)=1", 0, 0 }
     },
     {
         /* Type */      FUNC_TYPE_IMPLICIT,
@@ -318,7 +318,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -8.0f, 8.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #5",
-        /* expr */      { "sin(x^2-y^2)-sin(x+y)+cos(x*y)", 0, 0 }
+        /* expr */      { "sin(x^2-y^2)<sin(x+y)+cos(x*y)", 0, 0 }
     },
     {
         /* Type */      FUNC_TYPE_IMPLICIT,
@@ -326,7 +326,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -8.0f, 8.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #6",
-        /* expr */      { "(y-5)*cos(4*sqr((x-4)^2+y^2))-x*sin(2*sqr(x^2+y^2))", 0, 0 }
+        /* expr */      { "(y-5)*cos(4*sqr((x-4)^2+y^2))>x*sin(2*sqr(x^2+y^2))", 0, 0 }
     },
     {
         /* Type */      FUNC_TYPE_IMPLICIT,
@@ -334,7 +334,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -8.0f, 8.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #7",
-        /* expr */      { "sin(x^2+y^2)-cos(x^2-y^2)", 0, 0 }
+        /* expr */      { "sin(x^2+y^2)=cos(x^2-y^2)", 0, 0 }
     }
 #endif
 };
