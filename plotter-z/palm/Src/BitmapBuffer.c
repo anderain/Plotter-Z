@@ -29,7 +29,7 @@ typedef struct {
 
 typedef PzBitmapType* PzBitmapPtr;
 
-BitmapPtr PzBmpCreate(Int16 width, Int16 height, UInt8 depth, ColorTableType *colorTableP, UInt16 *error) {
+static BitmapPtr PzBmpCreate(Int16 width, Int16 height, UInt8 depth, ColorTableType *colorTableP, UInt16 *error) {
     UInt16 rowBytes;
     UInt32 dataSize;
     UInt32 totalSize;
@@ -66,12 +66,12 @@ BitmapPtr PzBmpCreate(Int16 width, Int16 height, UInt8 depth, ColorTableType *co
     return (BitmapPtr)bmp;
 }
 
-void* PzBmpGetBits(BitmapPtr bitmapP) {
+static void* PzBmpGetBits(BitmapPtr bitmapP) {
     if (!bitmapP) return NULL;
     return (void*)((UInt8*)bitmapP + sizeof(PzBitmapType));
 }
 
-Err PzBmpDelete(BitmapPtr bitmapP) {
+static Err PzBmpDelete(BitmapPtr bitmapP) {
     MemHandle h;
 
     if (!bitmapP) return /* bmpErrInvalidBitmap */0;
