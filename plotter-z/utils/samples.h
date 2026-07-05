@@ -326,7 +326,7 @@ static const PzSample PlotterZSamples[] = {
         /* y range */   -8.0f, 8.0f,
         Z_DOES_NOT_MATTER, U_V_DOES_NOT_MATTER,
         /* name */      "Implicit #6",
-        /* expr */      { "(y-5)*cos(4*sqrt((x-4)^2+y^2))-x*sin(2*sqrt(x^2+y^2))", 0, 0 }
+        /* expr */      { "(y-5)*cos(4*sqr((x-4)^2+y^2))-x*sin(2*sqr(x^2+y^2))", 0, 0 }
     },
     {
         /* Type */      FUNC_TYPE_IMPLICIT,
