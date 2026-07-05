@@ -65,7 +65,6 @@ extern PlotterZPreferenceType g_prefs;
 extern int                  g_iFuncType;
 extern FzAstNode*           g_pAstCartZ;
 extern EzMachine*           g_pVmCartZ;
-extern EzIaMachine*         g_pIaVm;
 extern FzAstNode*           g_pAstParm[];
 extern EzMachine*           g_pVmParm[];
 extern RenderNode*          g_pRenderNode;
@@ -103,9 +102,10 @@ void    RzPlotLine  (int x0, int y0, int x1, int y1);
 void    RzPutChar   (int x, int y, UInt8 ch);
 
 /* Common UI Interfaces */
-void*   GetObjectPtr            (UInt16 objectID);
-Boolean GraphFormHandleEvent    (EventType * eventP);
-Boolean MainFormHandleEvent     (EventType * eventP);
+void*   GetObjectPtr                    (UInt16 objectID);
+Boolean GraphFormHandleEvent            (EventType * eventP);
+Boolean MainFormHandleEvent             (EventType * eventP);
+Boolean ImplicitFuncFormHandleEvent     (EventType * eventP);
 
 /*********************************************************************
  * Internal Constants

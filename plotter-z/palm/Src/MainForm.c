@@ -20,11 +20,12 @@
 #define MAIN_FORM_READY		2
 
 char    g_szCartExpr[CART_EXPR_LENGTH] = "sin(sqr(x^2+y^2))*cos(sqr(x^2+y^2))";
+char    g_szImplicit[CART_EXPR_LENGTH] = "sin(x^2+y^2)-1/2";
 char    g_szParmExpr[3][PARM_EXPR_LENGTH] = { "5*sin(u)*cos(v)", "5*sin(u)*sin(v)", "5/2*cos(u)" };
 char    g_szErrMsgLine1[EZ_ERROR_CONTENT_LENGTH] = "";
 char    g_szErrMsgLine2[EZ_ERROR_CONTENT_LENGTH] = "";
 
-static const char* szFuncTypeLabel[] = { "CARTESIAN", "PARAMETRIC" };
+static const char* szFuncTypeLabel[] = { "CARTESIAN", "PARAMETRIC", "IMPLICIT" };
 
 /* Interaction */
 static Int16 	g_iFormulaX = 0;
@@ -147,7 +148,7 @@ static int ParseAndRenderExpr(void) {
         }
 
         /* Build render tree */
-        g_pRenderNode = Render_Transform(g_pAstCartZ, "z=");
+        g_pRenderNode = Render_Transform(g_pAstCartZ, "z=", NULL);
     }
     else if (g_iFuncType == FUNC_TYPE_PARAMETRIC) {
         const char *szPrefix[] = { "x=", "y=", "z=" };
@@ -163,7 +164,7 @@ static int ParseAndRenderExpr(void) {
         /* Build render tree */
         g_pRenderNode = RenderNode_Create(RN_VERTICAL);
         for (i = 0; i < 3; ++i) {
-            vlPushBack(g_pRenderNode->uData.sVertical.pList, Render_Transform(g_pAstParm[i], szPrefix[i]));
+            vlPushBack(g_pRenderNode->uData.sVertical.pList, Render_Transform(g_pAstParm[i], szPrefix[i], NULL));
         }
 
         /* Compile */
@@ -187,6 +188,38 @@ static int ParseAndRenderExpr(void) {
             }
         }
     }
+    else if (g_iFuncType == FUNC_TYPE_IMPLICIT) {
+        /* Parse */
+        g_pAstCartZ = FzParser_ParseExpression(g_szImplicit);
+        if (g_pAstCartZ == NULL) {
+            HandleParseError(1, EZERR_NONE, NULL, 0, 0);
+            return 0;
+        }
+
+        /* Create VM singleton */
+        if (g_pVmCartZ == NULL) {
+            g_pVmCartZ = EzMachine_Create();
+            if (g_pVmCartZ != NULL) {
+                EzMachine_DeclareVariable(g_pVmCartZ, "x");
+                EzMachine_DeclareVariable(g_pVmCartZ, "y");
+                EzMachine_DeclareVariable(g_pVmCartZ, "pi");
+                EzMachine_DeclareVariable(g_pVmCartZ, "t");
+                EzMachine_AllocateVariables(g_pVmCartZ);
+                EzMachine_SetVariableByIndex(g_pVmCartZ, 2, PZ_PI);
+            }
+        }
+
+        /* Compile */
+        if (g_pVmCartZ != NULL) {
+            iCompileError = EzMachine_Compile(g_pVmCartZ, g_pAstCartZ, szErrorBuf);
+            if (iCompileError != EZERR_NONE) {
+                HandleParseError(0, iCompileError, szErrorBuf, 0, 0);
+            }
+        }
+
+        /* Build render tree */
+        g_pRenderNode = Render_Transform(g_pAstCartZ, NULL, "=0");
+    }
 
     if (g_pRenderNode == NULL) return 0;
 
@@ -208,7 +241,7 @@ static void MainFormDrawIdle(void) {
 	Int16 y, iLen;
 	static const char* szLines[] = {
 		"\x17 Plotter-Z \x18",
-		"3D Graphing Tool",
+		"Graphing Tool",
 		"Input and Parse to start"
 	};
 	const int iCount = sizeof(szLines) / sizeof(szLines[0]);
@@ -646,8 +679,7 @@ Boolean MainFormHandleEvent(EventType * eventP) {
 				handled = true;
 				break;
 			}
-
-			if (eventP->data.ctlSelect.controlID == MainParametricButton) {
+			else if (eventP->data.ctlSelect.controlID == MainParametricButton) {
 				FormType * frmP;
 				FieldType * fields[3];
 				UInt16 controlID;
@@ -688,14 +720,56 @@ Boolean MainFormHandleEvent(EventType * eventP) {
 						}
 					}
 				}
+				FrmDeleteForm(frmP);
+				handled = true;
+				break;
+			}
+else if (eventP->data.ctlSelect.controlID == MainImplicitButton) {
+				FormType * frmP;
+				FieldType * field;
+				UInt16 controlID;
+
+				frmP = FrmInitForm(ImplicitInputForm);
+
+				/* Populate field */
+				field = (FieldType*)FrmGetObjectPtr(frmP,
+					FrmGetObjectIndex(frmP, ImplicitExprField));
+				if (field != NULL)
+					FldInsert(field, g_szImplicit, StrLen(g_szImplicit));
+
+				controlID = FrmDoDialog(frmP);
+
+				if (controlID == ImplicitOKButton) {
+					MemHandle handle;
+					MemPtr text;
+					handle = FldGetTextHandle(field);
+					if (handle) {
+						text = MemHandleLock(handle);
+						if (text) {
+							UInt32 len = StrLen((const char*)text);
+							UInt32 count = (len > (sizeof(g_szImplicit) - 1))
+							             ? (sizeof(g_szImplicit) - 1) : len;
+							MemMove(g_szImplicit, text, count);
+							g_szImplicit[count] = '\0';
+							
+						}
+						MemHandleUnlock(handle);
+						g_iFuncType = FUNC_TYPE_IMPLICIT;
+						MainFormStartParse();
+					}
+				}
 
 				FrmDeleteForm(frmP);
 				handled = true;
 				break;
 			}
-
-			if (eventP->data.ctlSelect.controlID == MainDrawButton) {
-				FrmGotoForm(GraphForm);
+			else if (eventP->data.ctlSelect.controlID == MainDrawButton) {
+				if (g_iFuncType == FUNC_TYPE_IMPLICIT) {
+                    FrmGotoForm(ImplicitFuncForm);
+                }
+                else {
+                    FrmGotoForm(GraphForm);
+                }
 				handled = true;
 				break;
 			}

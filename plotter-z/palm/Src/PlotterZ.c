@@ -26,7 +26,6 @@ BmpBuffer*              g_pBmpProgress;
 int             g_iFuncType     = FUNC_TYPE_CARTESIAN;
 FzAstNode*      g_pAstCartZ     = NULL;
 EzMachine*      g_pVmCartZ      = NULL;
-EzIaMachine*    g_pIaVm            = NULL;
 
 FzAstNode*      g_pAstParm[]    = { NULL, NULL, NULL };
 EzMachine*      g_pVmParm[]     = { NULL, NULL, NULL };
@@ -89,6 +88,10 @@ static Boolean AppHandleEvent(EventType * eventP) {
 
             case GraphForm:
                 FrmSetEventHandler(frmP, GraphFormHandleEvent);
+                break;
+
+            case ImplicitFuncForm:
+                FrmSetEventHandler(frmP, ImplicitFuncFormHandleEvent);
                 break;
         }
         return true;
@@ -200,6 +203,7 @@ static void AppStop(void) {
     /* Destroy bitmap buffers */
     BmpBuffer_Destroy(g_pBmpCanvas);
     BmpBuffer_Destroy(g_pBmpBufFormula);
+    BmpBuffer_Destroy(g_pBmpProgress);
 
     /* unload the MathLib library */
     if (MathLibRef != sysInvalidRefNum) {

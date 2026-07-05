@@ -148,5 +148,6 @@ void PzCamera_PerspProjectFixed     (PZ_FIXED, PZ_FIXED, PZ_FIXED, int *, int *)
 
 #define FUNC_TYPE_CARTESIAN     0
 #define FUNC_TYPE_PARAMETRIC    1
+#define FUNC_TYPE_IMPLICIT      2
 
 #endif
