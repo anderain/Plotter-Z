@@ -600,7 +600,7 @@ int ParseAndRenderExpr(void) {
         }
 
         /* Build render tree */
-        g_pRenderNode = Render_Transform(g_pAstCartZ, "z=");
+        g_pRenderNode = Render_Transform(g_pAstCartZ, "z=", NULL);
     }
     else if (g_iFuncType == FUNC_TYPE_PARAMETRIC) {
         const char *szPrefix[] = { "x=", "y=", "z=" };
@@ -616,7 +616,7 @@ int ParseAndRenderExpr(void) {
         /* Build render tree */
         g_pRenderNode = RenderNode_Create(RN_VERTICAL);
         for (i = 0; i < 3; ++i) {
-            vlPushBack(g_pRenderNode->uData.sVertical.pList, Render_Transform(g_pAstParm[i], szPrefix[i]));
+            vlPushBack(g_pRenderNode->uData.sVertical.pList, Render_Transform(g_pAstParm[i], szPrefix[i], NULL));
         }
 
         /* Compile */

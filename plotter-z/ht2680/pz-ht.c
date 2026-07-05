@@ -608,7 +608,7 @@ int main() {
     g_RzConfig.sInterfaces.setPixel = SetPixel;
     g_RzConfig.sInterfaces.plotLine = PlotLine;
     g_RzConfig.sInterfaces.putChar = PutChar;
-    g_pRenderNode = Render_Transform(g_pAstCartZ, "z=");
+    g_pRenderNode = Render_Transform(g_pAstCartZ, "z=", NULL);
     RenderNode_CalculateSize(g_pRenderNode, &g_RzConfig);
 
     /* Compile expression to VM */

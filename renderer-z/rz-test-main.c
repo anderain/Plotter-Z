@@ -203,7 +203,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    pRenderNode = Render_Transform(pAstExpr, NULL);
+    pRenderNode = Render_Transform(pAstExpr, NULL, NULL);
     FzAstNode_Destroy(pAstExpr);
 
     printRenderNode(0, pRenderNode);

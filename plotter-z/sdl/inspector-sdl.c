@@ -346,7 +346,7 @@ int main(int argc, char* argv[]) {
         if (pAstExpr == NULL) {
             g_bError = 1;
         } else {
-            pRenderNode = Render_Transform(pAstExpr);
+            pRenderNode = Render_Transform(pAstExpr, NULL, NULL);
             RenderNode_CalculateSize(pRenderNode, &config);
         }
     }

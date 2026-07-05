@@ -84,7 +84,7 @@ typedef struct tagRenderNode {
 RenderNode* RenderNode_Create       (RenderNodeType iType);
 RenderNode* RenderNode_CreateText   (const char* szText);
 void        RenderNode_Destroy      (RenderNode* pNode);
-RenderNode* Render_Transform        (const FzAstNode* pAstNode, const char* szPrefix);
+RenderNode* Render_Transform        (const FzAstNode* pAstNode, const char* szPrefix, const char* szSuffix);
 
 typedef struct tagGlyphPoint {
     int x, y;

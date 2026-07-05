@@ -1119,7 +1119,7 @@ int main(int argc, char* argv[]) {
         if (pAstCartZ == NULL) {
             g_bError = 1;
         } else {
-            pRenderNode = Render_Transform(pAstCartZ, "z=");
+            pRenderNode = Render_Transform(pAstCartZ, "z=", NULL);
             RenderNode_CalculateSize(pRenderNode, &rzConfig);
 
             /* Compile expression to VM */
@@ -1179,7 +1179,7 @@ int main(int argc, char* argv[]) {
 
         pRenderNode = RenderNode_Create(RN_VERTICAL);
         for (i = 0; i < 3; ++i) {
-            vlPushBack(pRenderNode->uData.sVertical.pList, Render_Transform(pAstParm[i], szPrefix[i]));
+            vlPushBack(pRenderNode->uData.sVertical.pList, Render_Transform(pAstParm[i], szPrefix[i], NULL));
         }
         RenderNode_CalculateSize(pRenderNode, &rzConfig);
 

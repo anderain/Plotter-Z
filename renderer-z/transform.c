@@ -534,13 +534,18 @@ static void reduceHorizontal(RenderNode* pNode) {
     }
 }
 
-RenderNode* Render_Transform(const FzAstNode* pAstNode, const char* szPrefix) {
+RenderNode* Render_Transform(const FzAstNode* pAstNode, const char* szPrefix, const char* szSuffix) {
     RenderNode* pHorz = createRenderNode(RN_HORIZONTAL);
     transform(pHorz, pAstNode);
     if (szPrefix != NULL) {
         RenderNode* pPrefix = RenderNode_Create(RN_TEXT);
         pPrefix->uData.sText.szText = Utils_StringDump(szPrefix);
         vlPushFront(pHorz->uData.sHorizontal.pList, pPrefix);
+    }
+    if (szSuffix != NULL) {
+        RenderNode* pSuffix = RenderNode_Create(RN_TEXT);
+        pSuffix->uData.sText.szText = Utils_StringDump(szSuffix);
+        vlPushBack(pHorz->uData.sHorizontal.pList, pSuffix);
     }
     reduceHorizontal(pHorz);
     return pHorz;
