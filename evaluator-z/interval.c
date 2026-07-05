@@ -53,7 +53,7 @@ EzIaMachine* EzIaMachine_CreateFrom (const EzMachine* pVm) {
     pIaVm = (EzIaMachine *)malloc(sizeof(EzIaMachine));
     if (pVm->iVariableLength > 0) {
         pIaVm->iVariableLength = pVm->iVariableLength;
-        pIaVm->pVariableValueArray = (EzInterval *)malloc(sizeof(pIaVm->iVariableLength));
+        pIaVm->pVariableValueArray = (EzInterval *)malloc(sizeof(EzInterval) * pIaVm->iVariableLength);
     }
     else {
         pIaVm->pVariableValueArray = NULL;
@@ -63,7 +63,7 @@ EzIaMachine* EzIaMachine_CreateFrom (const EzMachine* pVm) {
     if (pVm->iStackLength > 0) {
         pIaVm->iStackLength = pVm->iStackLength;
         pIaVm->iStackSize = pVm->iStackSize;
-        pIaVm->pStack = (EzInterval *)malloc(pIaVm->iStackLength * sizeof(EzInterval));
+        pIaVm->pStack = (EzInterval *)malloc(sizeof(EzInterval) * pIaVm->iStackLength);
     }
     else {
         pIaVm->iStackLength = 0;
