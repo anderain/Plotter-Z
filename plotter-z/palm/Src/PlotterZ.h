@@ -96,6 +96,7 @@ extern NUMERIC *g_fParmZBuf;
 /* Bitmap Canvas & intefaces */
 extern BmpBuffer* g_pBmpBufFormula;
 extern BmpBuffer* g_pBmpCanvas;
+extern BmpBuffer* g_pBmpProgress;
 
 void    RzSetPixel  (int x, int y);
 void    RzPlotLine  (int x0, int y0, int x1, int y1);

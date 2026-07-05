@@ -18,9 +18,10 @@
 /*********************************************************************
  * Global variables
  *********************************************************************/
-PlotterZPreferenceType g_prefs;
-BmpBuffer*             g_pBmpBufFormula;
-BmpBuffer*             g_pBmpCanvas;
+PlotterZPreferenceType  g_prefs;
+BmpBuffer*              g_pBmpBufFormula;
+BmpBuffer*              g_pBmpCanvas;
+BmpBuffer*              g_pBmpProgress;
 
 int             g_iFuncType     = FUNC_TYPE_CARTESIAN;
 FzAstNode*      g_pAstCartZ     = NULL;
@@ -133,8 +134,9 @@ static Err AppStart(void) {
     }
 
     /* Create bitmap buffers */
-    g_pBmpBufFormula = BmpBuffer_Create(160, 130);
-    g_pBmpCanvas     = BmpBuffer_Create(160, 160);
+    g_pBmpBufFormula    = BmpBuffer_Create(160, 130);
+    g_pBmpCanvas        = BmpBuffer_Create(160, 160);
+    g_pBmpProgress      = BmpBuffer_Create(160, 40);
 
     /* Set up renderer-Z config */
     RenderConfig_GetDefaultStyle(&g_rzConfig);
