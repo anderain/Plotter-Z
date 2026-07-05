@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include "vlist.h"
 
-VlistNode* vlnNewNode(void *pData) {
+static VlistNode* vlnNewNode(void *pData) {
     VlistNode* n = (VlistNode *)malloc(sizeof(VlistNode));
     n->pPrev = n->pNext = NULL;
     n->pData = pData;
@@ -103,7 +103,7 @@ void* vlPopBack(Vlist* pList) {
     return pData;
 }
 
-void vlnDestroy(VlistNode* vln, void (* releaseData)(void *)) {
+static void vlnDestroy(VlistNode* vln, void (* releaseData)(void *)) {
     if (vln->pData != NULL && releaseData) {
         releaseData(vln->pData);
         vln->pData = NULL;
