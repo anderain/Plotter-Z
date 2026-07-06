@@ -68,6 +68,58 @@ void* GetObjectPtr(UInt16 objectID) {
     return FrmGetObjectPtr(frmP, FrmGetObjectIndex(frmP, objectID));
 }
 
+void RedrawRecalcProgress(Int16 iPct) {
+    char szBuf[32];
+    Int16 iLen, iBarW, iBarH, iBarX, iBarY, iFillW;
+    Int16 iTextX, iTextY;
+    Int16 iCW, iCH;
+
+    iCW = g_pBmpProgress->iW;
+    iCH = g_pBmpProgress->iH;
+    iBarW = iCW - 8;
+    iBarH = CURRENT_FONT_HEIGHT * 2;
+    iBarX = (iCW - iBarW) / 2;
+    iBarY = 2 + CURRENT_FONT_HEIGHT + 2;  /* 2px gap + text + 2px gap */
+
+    BmpBuffer_AllClear(g_pBmpProgress);
+
+    /* "Recalc ..." label, centered */
+    iLen = (Int16)(StrLen("Recalc ...") * CURRENT_FONT_WIDTH);
+    BmpBuffer_PutText(g_pBmpProgress, (iCW - iLen) / 2, 2,
+        (UInt8*)"Recalc ...", 1);
+
+    /* Progress bar fill */
+    BmpBuffer_FillRect(g_pBmpProgress, iBarX, iBarY, iBarW, iBarH, 0);
+
+    /* Progress bar border */
+    BmpBuffer_PlotLine(g_pBmpProgress,
+        iBarX, iBarY, (Int16)(iBarX + iBarW - 1), iBarY, 1);
+    BmpBuffer_PlotLine(g_pBmpProgress,
+        iBarX, (Int16)(iBarY + iBarH - 1),
+        (Int16)(iBarX + iBarW - 1), (Int16)(iBarY + iBarH - 1), 1);
+    BmpBuffer_PlotLine(g_pBmpProgress,
+        iBarX, iBarY, iBarX, (Int16)(iBarY + iBarH - 1), 1);
+    BmpBuffer_PlotLine(g_pBmpProgress,
+        (Int16)(iBarX + iBarW - 1), iBarY,
+        (Int16)(iBarX + iBarW - 1), (Int16)(iBarY + iBarH - 1), 1);
+
+    /* Percentage text */
+    StrPrintF(szBuf, "%d%%", iPct);
+    iLen = (Int16)(StrLen(szBuf) * CURRENT_FONT_WIDTH);
+    iTextX = iBarX + (iBarW - iLen) / 2;
+    iTextY = iBarY + (iBarH - CURRENT_FONT_HEIGHT) / 2;
+    BmpBuffer_PutText(g_pBmpProgress, iTextX, iTextY, (UInt8*)szBuf, 1);
+
+    /* Filled portion invert */
+    iFillW = iBarW * iPct / 100;
+    if (iFillW > iBarW) iFillW = iBarW;
+    if (iFillW > 0)
+        BmpBuffer_InvertRect(g_pBmpProgress, iBarX + 1, iBarY + 1,
+            (Int16)(iFillW - 2), (Int16)(iBarH - 2));
+
+    WinDrawBitmap(g_pBmpProgress->pBmp, (160 - iCW) / 2, (160 - iCH) / 2);
+}
+
 /*********************************************************************
  * Application
  *********************************************************************/
@@ -139,7 +191,7 @@ static Err AppStart(void) {
     /* Create bitmap buffers */
     g_pBmpBufFormula    = BmpBuffer_Create(160, 130);
     g_pBmpCanvas        = BmpBuffer_Create(160, 160);
-    g_pBmpProgress      = BmpBuffer_Create(160, 40);
+    g_pBmpProgress      = BmpBuffer_Create(80, 32);
 
     /* Set up renderer-Z config */
     RenderConfig_GetDefaultStyle(&g_rzConfig);

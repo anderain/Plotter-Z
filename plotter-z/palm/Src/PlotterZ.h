@@ -106,6 +106,7 @@ void*   GetObjectPtr                    (UInt16 objectID);
 Boolean GraphFormHandleEvent            (EventType * eventP);
 Boolean MainFormHandleEvent             (EventType * eventP);
 Boolean ImplicitFuncFormHandleEvent     (EventType * eventP);
+void    RedrawRecalcProgress            (Int16 iPct);
 
 /*********************************************************************
  * Internal Constants

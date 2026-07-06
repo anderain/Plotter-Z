@@ -51,6 +51,7 @@ static void RenderImplicitFunction(void) {
     EzIaMachine* pIaVm;
     PZ_FLOAT xScale, yScale;
     Int16 iW, iH;
+    Int16 iInitBlockNum = 0, iNumBlockLeft;
 
     if (g_pVmCartZ == NULL) return;
     if (g_pBmpCanvas == NULL) return;
@@ -80,6 +81,7 @@ static void RenderImplicitFunction(void) {
             }
         }
     }
+    iNumBlockLeft = iInitBlockNum = g_iBlockTop;
 
     while (g_iBlockTop > 0) {
         Block* pB;
@@ -118,6 +120,8 @@ static void RenderImplicitFunction(void) {
 
         if (x1 - x0 > 16 && y1 - y0 > 16) {
             WinDrawBitmap(g_pBmpCanvas->pBmp, 0, 0);
+            RedrawRecalcProgress(100 - 100 * iNumBlockLeft / iInitBlockNum);
+            iNumBlockLeft--;
         }
     }
 

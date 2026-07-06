@@ -86,8 +86,8 @@ static void HandleParseError(
                 StrPrintF(g_szErrMsgLine2, "\"%s\"", szErrorBuf);
                 break;
             case EZERR_FUNCTION_PARAM_MISMATCH:
-                StrCopy(g_szErrMsgLine1, "Function parameter mismatch");
-                StrPrintF(g_szErrMsgLine2, "\"%s\"", szErrorBuf);
+                StrCopy(g_szErrMsgLine1, "Function parameter");
+                StrPrintF(g_szErrMsgLine2, "mismatch: \"%s\"", szErrorBuf);
                 break;
         }
     }
@@ -144,6 +144,7 @@ static int ParseAndRenderExpr(void) {
             iCompileError = EzMachine_Compile(g_pVmCartZ, g_pAstCartZ, szErrorBuf);
             if (iCompileError != EZERR_NONE) {
                 HandleParseError(0, iCompileError, szErrorBuf, 0, 0);
+				return 0;
             }
         }
 
@@ -184,6 +185,7 @@ static int ParseAndRenderExpr(void) {
                 iCompileError = EzMachine_Compile(g_pVmParm[i], g_pAstParm[i], szErrorBuf);
                 if (iCompileError != EZERR_NONE) {
                     HandleParseError(0, iCompileError, szErrorBuf, 1, i);
+					return 0;
                 }
             }
         }
@@ -214,6 +216,7 @@ static int ParseAndRenderExpr(void) {
             iCompileError = EzMachine_Compile(g_pVmCartZ, g_pAstCartZ, szErrorBuf);
             if (iCompileError != EZERR_NONE) {
                 HandleParseError(0, iCompileError, szErrorBuf, 0, 0);
+				return 0;
             }
         }
 
@@ -247,8 +250,6 @@ static void MainFormDrawIdle(void) {
 	const int iCount = sizeof(szLines) / sizeof(szLines[0]);
 	int i;
 
-	BmpBuffer_AllClear(g_pBmpBufFormula);
-
 	BmpBuffer_FillRect(g_pBmpBufFormula, 0, 0, iW, iH, 0);
 
 	y = (iH - iCount * CURRENT_FONT_HEIGHT) / 2;
@@ -266,8 +267,6 @@ static void MainFormDrawFormula(void) {
 
     iW = g_pBmpBufFormula->iW;
     iH = g_pBmpBufFormula->iH;
-
-    BmpBuffer_AllClear(g_pBmpBufFormula);
 
     /* Line 2: formula rendering */
     RenderNode_Draw(g_pRenderNode, &g_rzConfig, g_iFormulaX, g_iFormulaY);
@@ -292,21 +291,40 @@ static void MainFormDrawFormula(void) {
 }
 
 static void MainFormDrawError(void) {
-    int iW;
-    static const char* szTitle = "Error";
+    int iW, iH, iTop;
+    static const char* szTitle = "ERROR";
 
+	iH = g_pBmpBufFormula->iH;
+	iTop = iH / 2 - CURRENT_FONT_HEIGHT;
+
+	/* Top Line */
     iW = StrLen(szTitle) * CURRENT_FONT_WIDTH;
-	BmpBuffer_FillRect(g_pBmpBufFormula, 0, 0,iW, CURRENT_FONT_HEIGHT, 1);
+	BmpBuffer_FillRect(g_pBmpBufFormula, 0, 0, g_pBmpBufFormula->iW, CURRENT_FONT_HEIGHT, 1);
     BmpBuffer_PutText(g_pBmpBufFormula, (g_pBmpBufFormula->iW - iW) / 2, 0, (const UInt8 *)szTitle, 0);
     
+	/* Error Line 1 */
     iW = StrLen(g_szErrMsgLine1) * CURRENT_FONT_WIDTH;
-    BmpBuffer_PutText(g_pBmpBufFormula, (g_pBmpBufFormula->iW - iW) / 2, 24, (const UInt8 *)g_szErrMsgLine1, 1);
+    BmpBuffer_PutText(g_pBmpBufFormula, (g_pBmpBufFormula->iW - iW) / 2, iTop, (const UInt8 *)g_szErrMsgLine1, 1);
 
+	/* Error Line 2 */
     iW = StrLen(g_szErrMsgLine2) * CURRENT_FONT_WIDTH;
-    BmpBuffer_PutText(g_pBmpBufFormula, (g_pBmpBufFormula->iW - iW) / 2, 32, (const UInt8 *)g_szErrMsgLine2, 1);
+    BmpBuffer_PutText(g_pBmpBufFormula, (g_pBmpBufFormula->iW - iW) / 2, iTop + 8, (const UInt8 *)g_szErrMsgLine2, 1);
+
+	iW = g_pBmpBufFormula->iW;
+    {
+		Int16 x, y;
+        const char* szReady = "\x16 Please re-edit expr";
+        x = (iW - StrLen(szReady) * CURRENT_FONT_WIDTH)/2;
+        y = iH - CURRENT_FONT_HEIGHT;
+        BmpBuffer_FillRect(g_pBmpBufFormula, 0, y,
+            iW, CURRENT_FONT_HEIGHT, 1);
+        BmpBuffer_PutText(g_pBmpBufFormula, x, y, (UInt8*)szReady, 0);
+    }
 }
 
 static void MainFormBitmapRedraw(void) {
+	BmpBuffer_AllClear(g_pBmpBufFormula);
+
 	switch (g_iMainFormState) {
 		case MAIN_FORM_IDLE:
 			MainFormDrawIdle();
