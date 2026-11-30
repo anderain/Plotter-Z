@@ -455,6 +455,26 @@ static void transformPlainFunction(RenderNode* pParentHorz, const FzAstNode* pAs
     vlPushBack(pParentHorz->uData.sHorizontal.pList, pEnclosureNode);
 }
 
+static void transformLogBase(RenderNode* pParentHorz, const FzAstNode* pAstNode) {
+    VlistNode* pArg1st = pAstNode->uData.sFunctionCall.pListArguments->pHead;
+    VlistNode* pArg2nd = pArg1st->pNext;
+    RenderNode* pSubscript = createRenderNode(RN_SUBSCRIPT);
+    RenderNode* pBody = createRenderNode(RN_TEXT);
+    RenderNode* pScript = createRenderNode(RN_HORIZONTAL);
+    RenderNode* pArgument = createRenderNode(RN_ENCLOSURE);
+
+    pBody->uData.sText.szText = Utils_StringDump("log");
+    transform(pScript, (const FzAstNode *)pArg1st->pData);
+
+    pSubscript->uData.sSubscript.pBody = pBody;
+    pSubscript->uData.sSubscript.pScript = pScript;
+    vlPushBack(pParentHorz->uData.sHorizontal.pList, pSubscript);
+
+    pArgument->uData.sEnclosure.pContent = createRenderNode(RN_HORIZONTAL);
+    transform(pArgument->uData.sEnclosure.pContent, (const FzAstNode *)pArg2nd->pData);
+    vlPushBack(pParentHorz->uData.sHorizontal.pList, pArgument);
+}
+
 static void transformFunctionCall(RenderNode* pParentHorz, const FzAstNode* pAstNode) {
     const StringView* psvFuncName = &pAstNode->uData.sFunctionCall.svFunction;
     int iNumArg = pAstNode->uData.sFunctionCall.pListArguments->iSize;
@@ -510,6 +530,9 @@ static void transformFunctionCall(RenderNode* pParentHorz, const FzAstNode* pAst
     }
     else if (Utils_StringViewEqual(psvFuncName, "dif") && iNumArg == 3) {
         transformDerivative(pParentHorz, pAstNode, 1);
+    }
+    else if (Utils_StringViewEqual(psvFuncName, "log") && iNumArg == 2) {
+        transformLogBase(pParentHorz, pAstNode);
     }
     else if (Utils_StringViewEqual(psvFuncName, "lim") && iNumArg == 3) {
         transformLimitLike(pParentHorz, pAstNode, psvFuncName);

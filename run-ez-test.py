@@ -56,6 +56,8 @@ EVAL_TESTS = [
     ("x<y&&y>z",       {"x": 1, "y": 2, "z": 3},   0.0,     "Chained logic false"),
     ("x+y*z+w",        {"x": 1, "y": 2, "z": 3, "w": 4}, 11.0, "Multiple variables"),
     ("ln(1)",          {},                          0.0,     "ln(1)"),
+    ("log(100)",       {},                          2.0,     "log base 10"),
+    ("log(2,8)",       {},                          3.0,     "log with base"),
     ("x/y+z",          {"x": 10, "y": 4, "z": 1.5}, 4.0,    "Mixed vars and literals"),
     ("exp(0)",         {},                          1.0,     "exp(0)"),
 ]

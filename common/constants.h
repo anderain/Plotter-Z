@@ -13,7 +13,8 @@ typedef enum {
     PZF_EXP,
     PZF_ABS,
     PZF_LOG,
-    PZF_LN
+    PZF_LN,
+    PZF_LOG_BASE
 } PzFuncIndex;
 
 typedef struct {

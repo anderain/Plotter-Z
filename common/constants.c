@@ -13,7 +13,8 @@ const static PzFuncMeta FunctionMetadata[] = {
     { "exp",    1,  PZF_EXP     },
     { "abs",    1,  PZF_ABS     },
     { "log",    1,  PZF_LOG     },
-    { "ln",     1,  PZF_LN      }
+    { "ln",     1,  PZF_LN      },
+    { "log",    2,  PZF_LOG_BASE }
 };
 
 const PzFuncMeta* Constant_GetFunctionMetadataByName(const char* szFuncName) {

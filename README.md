@@ -31,6 +31,8 @@ The following mathematical functions can be used in expressions:
 | `sqr(x)` | Square root | 1 |
 | `exp(x)` | Exponential (e^x) | 1 |
 | `abs(x)` | Absolute value | 1 |
+| `log(x)` | Common logarithm (base 10) | 1 |
+| `log(m,n)` | Logarithm of `n` to base `m` | 2 |
 | `ln(x)` | Natural logarithm | 1 |
 
 ## Usage

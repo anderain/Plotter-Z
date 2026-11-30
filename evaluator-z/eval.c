@@ -171,6 +171,7 @@ static void EzMachine_SetError(EzMachine* pVm, EzRtError iError) {
 
 static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
     PZ_FLOAT fArg;
+    PZ_FLOAT fBase;
     PZ_FLOAT fResult;
 
     switch (iFuncIndex) {
@@ -215,7 +216,7 @@ static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
             if (fArg <= 0.0f) {
                 EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
             }
-            evalPush((PZ_FLOAT)log(fArg));
+            evalPush((PZ_FLOAT)(log(fArg) / log(10.0)));
             return;
         case PZF_LN:
             fArg = evalPop();
@@ -223,6 +224,14 @@ static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
                 EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
             }
             evalPush((PZ_FLOAT)(log(fArg) / log(PZ_E)));
+            return;
+        case PZF_LOG_BASE:
+            fArg = evalPop();
+            fBase = evalPop();
+            if (fBase <= 0.0f || fBase == 1.0f || fArg <= 0.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
+            evalPush((PZ_FLOAT)(log(fArg) / log(fBase)));
             return;
     }
 }

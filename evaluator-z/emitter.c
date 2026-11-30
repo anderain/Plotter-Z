@@ -125,6 +125,23 @@ static EzError estimateAndCheck(EzMachine* pVm, const FzAstNode* pAstNode, Estim
                 break;
             }
 
+            /* log(m, n) uses the base form */
+            if (Utils_StringViewEqual(psvFuncName, "log") && pListArgs->iSize == 2) {
+                VlistNode* pArg1st = pListArgs->pHead;
+                VlistNode* pArg2nd = pArg1st->pNext;
+
+                iErrorCode = estimateAndCheck(pVm, (FzAstNode *)pArg1st->pData, pCtx, szErrorContent);
+                if (iErrorCode) return iErrorCode;
+                iErrorCode = estimateAndCheck(pVm, (FzAstNode *)pArg2nd->pData, pCtx, szErrorContent);
+                if (iErrorCode) return iErrorCode;
+
+                estimateOperandStack(pCtx, POP);
+                estimateOperandStack(pCtx, POP);
+                estimateAddInstruction(pCtx);
+                estimateOperandStack(pCtx, PUSH);
+                break;
+            }
+
             /* Check if function exist */
             pFuncMeta = Constant_GetFunctionMetadataByView(psvFuncName);
             if (pFuncMeta == NULL) {
@@ -271,6 +288,16 @@ static void compile(EzMachine* pVm, const FzAstNode* pAstNode) {
             }
             if (Utils_StringViewEqual(psvFuncName, "dif")) {
                 compileDerivative(pVm, pAstNode);
+                break;
+            }
+            if (Utils_StringViewEqual(psvFuncName, "log") &&
+                pAstNode->uData.sFunctionCall.pListArguments->iSize == 2) {
+                VlistNode* pArg1st = pAstNode->uData.sFunctionCall.pListArguments->pHead;
+                VlistNode* pArg2nd = pArg1st->pNext;
+
+                compile(pVm, (const FzAstNode *)pArg1st->pData);
+                compile(pVm, (const FzAstNode *)pArg2nd->pData);
+                addInstructionFunctionCall(pVm, PZF_LOG_BASE);
                 break;
             }
 

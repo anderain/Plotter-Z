@@ -128,8 +128,26 @@ static void EzAiMachine_Function (EzIaMachine* pIaVm, PzFuncIndex iFuncIndex) {
         case PZF_SQR:   IA_HandleSingleParamFunc(IA_SquareRoot);
         case PZF_EXP:   IA_HandleSingleParamFunc(IA_NaturalExponential);
         case PZF_ABS:   IA_HandleSingleParamFunc(IA_Absolute);
-        case PZF_LOG:   IA_HandleSingleParamFunc(IA_Log);
+        case PZF_LOG: {
+            EzInterval ivlLogArg, ivlLogValue;
+            IA_EvalPop(ivlLogArg);
+            IA_Log(&ivlLogArg, &ivlLogValue);
+            ivlLogValue.fLow  /= (PZ_FLOAT)log(10.0);
+            ivlLogValue.fHigh /= (PZ_FLOAT)log(10.0);
+            IA_EvalPush(ivlLogValue);
+            return;
+        }
         case PZF_LN:    IA_HandleSingleParamFunc(IA_Log);
+        case PZF_LOG_BASE: {
+            EzInterval ivlBase, ivlLogArg, ivlLogBase, ivlLogValue, ivlQuotient;
+            IA_EvalPop(ivlLogArg);
+            IA_EvalPop(ivlBase);
+            IA_Log(&ivlBase, &ivlLogBase);
+            IA_Log(&ivlLogArg, &ivlLogValue);
+            IA_Divide(&ivlLogValue, &ivlLogBase, &ivlQuotient);
+            IA_EvalPush(ivlQuotient);
+            return;
+        }
     }
 }
 
