@@ -42,6 +42,15 @@ The following mathematical functions can be used in expressions:
 | `acosh(x)` | Inverse hyperbolic cosine | 1 |
 | `atanh(x)` | Inverse hyperbolic tangent | 1 |
 
+### Calculus
+
+| Function | Description | Parameters |
+|----------|-------------|------------|
+| `int(var, lower, upper, expr)` | Definite integral of `expr` with respect to `var` | 4 |
+| `dif(var, val, expr)` | Numerical derivative of `expr` with respect to `var` at `val` | 3 |
+
+The renderer also supports the indefinite integral `int(var, expr)` and symbolic derivative `dif(var, expr)`. These two forms are display-only and cannot be evaluated numerically.
+
 ## Usage
 ### Windows CE
 1. `File` > `Samples` to pick a preset sample expression.
