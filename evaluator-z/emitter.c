@@ -71,11 +71,64 @@ static EzError estimateAndCheck(EzMachine* pVm, const FzAstNode* pAstNode, Estim
         case AST_FUNCTION_CALL: {
             VlistNode*  pListNode;
             const PzFuncMeta* pFuncMeta;
+            const StringView* psvFuncName = &pAstNode->uData.sFunctionCall.svFunction;
+            Vlist* pListArgs = pAstNode->uData.sFunctionCall.pListArguments;
+            int bIsIntegral = Utils_StringViewEqual(psvFuncName, "int");
+            int bIsDerivative = Utils_StringViewEqual(psvFuncName, "dif");
             int i;
+
+            /* Numerical calculus has special argument semantics */
+            if (bIsIntegral || bIsDerivative) {
+                VlistNode* pArg1st;
+                VlistNode* pArg2nd;
+                VlistNode* pArg3rd;
+                VlistNode* pArgExpr;
+                const FzAstNode* pAstVar;
+                int iStackBase;
+
+                if (pListArgs->iSize != (bIsIntegral ? 4 : 3)) {
+                    Utils_StringViewCopyToBuffer(szErrorContent, EZ_ERROR_CONTENT_LENGTH, psvFuncName);
+                    return EZERR_FUNCTION_PARAM_MISMATCH;
+                }
+
+                pArg1st = pListArgs->pHead;
+                pArg2nd = pArg1st->pNext;
+                pArg3rd = pArg2nd->pNext;
+                pArgExpr = bIsIntegral ? pArg3rd->pNext : pArg3rd;
+                pAstVar = (const FzAstNode *)pArg1st->pData;
+                iStackBase = pCtx->iStackSize;
+
+                if (pAstVar->iType != AST_VARIABLE) {
+                    Utils_StringViewCopyToBuffer(szErrorContent, EZ_ERROR_CONTENT_LENGTH, psvFuncName);
+                    return EZERR_FUNCTION_PARAM_MISMATCH;
+                }
+                if (EzMachine_GetVariableIndexByView(pVm, &pAstVar->uData.sVariable.svName) < 0) {
+                    Utils_StringViewCopyToBuffer(szErrorContent, EZ_ERROR_CONTENT_LENGTH, &pAstVar->uData.sVariable.svName);
+                    return EZERR_VARIABLE_UNDEFINED;
+                }
+
+                /* Lower / value */
+                iErrorCode = estimateAndCheck(pVm, (FzAstNode *)pArg2nd->pData, pCtx, szErrorContent);
+                if (iErrorCode) return iErrorCode;
+
+                if (bIsIntegral) {
+                    /* Upper bound */
+                    iErrorCode = estimateAndCheck(pVm, (FzAstNode *)pArg3rd->pData, pCtx, szErrorContent);
+                    if (iErrorCode) return iErrorCode;
+                }
+
+                estimateAddInstruction(pCtx);
+                pCtx->iStackSize = iStackBase;
+
+                iErrorCode = estimateAndCheck(pVm, (FzAstNode *)pArgExpr->pData, pCtx, szErrorContent);
+                if (iErrorCode) return iErrorCode;
+                break;
+            }
+
             /* Check if function exist */
-            pFuncMeta = Constant_GetFunctionMetadataByView(&pAstNode->uData.sFunctionCall.svFunction);
+            pFuncMeta = Constant_GetFunctionMetadataByView(psvFuncName);
             if (pFuncMeta == NULL) {
-                Utils_StringViewCopyToBuffer(szErrorContent, EZ_ERROR_CONTENT_LENGTH, &pAstNode->uData.sFunctionCall.svFunction);
+                Utils_StringViewCopyToBuffer(szErrorContent, EZ_ERROR_CONTENT_LENGTH, psvFuncName);
                 return EZERR_FUNCTION_UNDEFINED;
             }
 
@@ -164,6 +217,23 @@ static void addInstructionFunctionCall(EzMachine* pVm, int iFuncIndex) {
     pVm->iInstructionCur++;
 }
 
+static int addInstructionSubProgram(EzMachine* pVm, EzOpCode iOpCode, int iVarIndex) {
+    EzInstruction* pInst = pVm->pInstructions + pVm->iInstructionCur;
+    int iIndex = pVm->iInstructionCur;
+
+    pInst->iOpCode = iOpCode;
+    pInst->uData.sSubProgram.iVarIndex = iVarIndex;
+    pInst->uData.sSubProgram.iStart = 0;
+    pInst->uData.sSubProgram.iEnd = 0;
+
+    pVm->iInstructionCur++;
+    return iIndex;
+}
+
+static void compile(EzMachine* pVm, const FzAstNode* pAstNode);
+static void compileIntegral(EzMachine* pVm, const FzAstNode* pAstNode);
+static void compileDerivative(EzMachine* pVm, const FzAstNode* pAstNode);
+
 static void compile(EzMachine* pVm, const FzAstNode* pAstNode) {
     switch (pAstNode->iType) {
         default:
@@ -192,7 +262,19 @@ static void compile(EzMachine* pVm, const FzAstNode* pAstNode) {
             break;
         case AST_FUNCTION_CALL: {
             VlistNode* pListNode;
-            const PzFuncMeta* pFuncMeta = Constant_GetFunctionMetadataByView(&pAstNode->uData.sFunctionCall.svFunction);
+            const PzFuncMeta* pFuncMeta;
+            const StringView* psvFuncName = &pAstNode->uData.sFunctionCall.svFunction;
+
+            if (Utils_StringViewEqual(psvFuncName, "int")) {
+                compileIntegral(pVm, pAstNode);
+                break;
+            }
+            if (Utils_StringViewEqual(psvFuncName, "dif")) {
+                compileDerivative(pVm, pAstNode);
+                break;
+            }
+
+            pFuncMeta = Constant_GetFunctionMetadataByView(psvFuncName);
             for (
                 pListNode = pAstNode->uData.sFunctionCall.pListArguments->pHead;
                 pListNode != NULL;
@@ -204,6 +286,46 @@ static void compile(EzMachine* pVm, const FzAstNode* pAstNode) {
             break;
         }
     }
+}
+
+static void compileIntegral(EzMachine* pVm, const FzAstNode* pAstNode) {
+    VlistNode* pArg1st = pAstNode->uData.sFunctionCall.pListArguments->pHead;
+    VlistNode* pArg2nd = pArg1st->pNext;
+    VlistNode* pArg3rd = pArg2nd->pNext;
+    VlistNode* pArg4th = pArg3rd->pNext;
+    const FzAstNode* pAstVar = (const FzAstNode *)pArg1st->pData;
+    int iVarIndex = EzMachine_GetVariableIndexByView(pVm, &pAstVar->uData.sVariable.svName);
+    int iInstIndex;
+    int iStart;
+
+    compile(pVm, (const FzAstNode *)pArg2nd->pData);
+    compile(pVm, (const FzAstNode *)pArg3rd->pData);
+
+    iInstIndex = addInstructionSubProgram(pVm, EZOP_INT, iVarIndex);
+    iStart = pVm->iInstructionCur;
+    compile(pVm, (const FzAstNode *)pArg4th->pData);
+
+    pVm->pInstructions[iInstIndex].uData.sSubProgram.iStart = iStart;
+    pVm->pInstructions[iInstIndex].uData.sSubProgram.iEnd = pVm->iInstructionCur;
+}
+
+static void compileDerivative(EzMachine* pVm, const FzAstNode* pAstNode) {
+    VlistNode* pArg1st = pAstNode->uData.sFunctionCall.pListArguments->pHead;
+    VlistNode* pArg2nd = pArg1st->pNext;
+    VlistNode* pArg3rd = pArg2nd->pNext;
+    const FzAstNode* pAstVar = (const FzAstNode *)pArg1st->pData;
+    int iVarIndex = EzMachine_GetVariableIndexByView(pVm, &pAstVar->uData.sVariable.svName);
+    int iInstIndex;
+    int iStart;
+
+    compile(pVm, (const FzAstNode *)pArg2nd->pData);
+
+    iInstIndex = addInstructionSubProgram(pVm, EZOP_DIF, iVarIndex);
+    iStart = pVm->iInstructionCur;
+    compile(pVm, (const FzAstNode *)pArg3rd->pData);
+
+    pVm->pInstructions[iInstIndex].uData.sSubProgram.iStart = iStart;
+    pVm->pInstructions[iInstIndex].uData.sSubProgram.iEnd = pVm->iInstructionCur;
 }
 
 EzError EzMachine_Compile (EzMachine* pVm, const FzAstNode* pAstExpr, char* szErrorContent) {

@@ -35,7 +35,9 @@ typedef enum {
     /* Push immediate data / variable */
     EZOP_PUSH_IMD, EZOP_PUSH_VAR,
     /* Function call */
-    EZOP_FUNC
+    EZOP_FUNC,
+    /* Numerical calculus */
+    EZOP_INT, EZOP_DIF
 } EzOpCode;
 
 typedef struct {
@@ -45,10 +47,24 @@ typedef struct {
         int         iVarIndex;
         int         iFuncIndex;
         int         iNop;
+        struct {
+            int     iVarIndex;
+            int     iStart;
+            int     iEnd;
+        } sSubProgram;
     } uData;
 } EzInstruction;
 
 const char* EzOpCode_GetName(EzOpCode iCode);
+
+/* Runtime errors, reported through EzMachine::iLastError */
+typedef enum {
+    EZRT_ERR_NONE = 0,
+    EZRT_ERR_DIVISION_BY_ZERO,
+    EZRT_ERR_DOMAIN_ERROR,
+    EZRT_ERR_NUMERIC_OVERFLOW,
+    EZRT_ERR_INTEGRATION_TIMEOUT
+} EzRtError;
 
 typedef struct tagEzMachine {
     /* Variables */
@@ -65,6 +81,9 @@ typedef struct tagEzMachine {
     int             iInstructionLength;
     int             iInstructionCur;
     EzInstruction*  pInstructions;
+
+    /* Latest runtime error */
+    EzRtError       iLastError;
 } EzMachine;
 
 /* EzMachine for Interval Arithmetic */
@@ -103,6 +122,11 @@ typedef enum {
     EZERR_FUNCTION_UNDEFINED,
     EZERR_FUNCTION_PARAM_MISMATCH
 } EzError;
+
+/* Numerical calculus parameters */
+#define EZ_NUMERIC_TOL           (1.0e-4f)
+#define EZ_INTEGRATION_MAX_ITER  (10)
+#define EZ_DIFF_STEP             (1.0e-3f)
 
 EzError             EzMachine_Compile               (EzMachine* pVm, const FzAstNode* pAstExpr, char* szErrorContent);
 

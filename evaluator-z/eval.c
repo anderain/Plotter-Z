@@ -19,7 +19,9 @@ static const char* EzOpCodeName[] = {
     /* Push immediate data / variable */
     "PUSH_IMD", "PUSH_VAR",
     /* Function call */
-    "FUNC"
+    "FUNC",
+    /* Numerical calculus */
+    "INT", "DIF"
 };
 
 const char* EzOpCode_GetName(EzOpCode iCode) {
@@ -43,7 +45,10 @@ EzMachine* EzMachine_Create () {
     pVm->iInstructionLength = 0;
     pVm->iInstructionCur = 0;
     pVm->pInstructions = NULL;
-        
+
+    /* Runtime error */
+    pVm->iLastError = EZRT_ERR_NONE;
+
     return pVm;
 }
 
@@ -155,9 +160,18 @@ PZ_FLOAT EzMachine_GetVariableByIndex(EzMachine* pVm, int iIndex) {
 #define evalPush(fValue)    (pVm->pStack[pVm->iStackSize++] = (fValue))
 #define evalPop()           (pVm->pStack[--pVm->iStackSize])
 #define handleSingleParamFunc(funcName) { fArg = evalPop(); evalPush((PZ_FLOAT)funcName(fArg)); } return
+#define evalIsNan(fValue)   ((fValue) != (fValue))
+#define evalIsInf(fValue)   ((fValue) == (PZ_FLOAT)HUGE_VAL || (fValue) == -(PZ_FLOAT)HUGE_VAL)
+
+static void EzMachine_SetError(EzMachine* pVm, EzRtError iError) {
+    if (pVm->iLastError == EZRT_ERR_NONE) {
+        pVm->iLastError = iError;
+    }
+}
 
 static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
     PZ_FLOAT fArg;
+    PZ_FLOAT fResult;
 
     switch (iFuncIndex) {
         default:
@@ -165,28 +179,122 @@ static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
         case PZF_SIN:   handleSingleParamFunc(sin);
         case PZF_COS:   handleSingleParamFunc(cos);
         case PZF_TAN:   handleSingleParamFunc(tan);
-        case PZF_ASIN:  handleSingleParamFunc(asin);
-        case PZF_ACOS:  handleSingleParamFunc(acos);
-        case PZF_ATAN:  handleSingleParamFunc(atan);
-        case PZF_SQR:   handleSingleParamFunc(sqrt);
-        case PZF_EXP:   handleSingleParamFunc(exp);
-        case PZF_ABS:   handleSingleParamFunc(fabs);
-        case PZF_LOG:   handleSingleParamFunc(log);
-        case PZF_LN: {
+        case PZF_ASIN:
             fArg = evalPop();
+            if (fArg < -1.0f || fArg > 1.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
+            evalPush((PZ_FLOAT)asin(fArg));
+            return;
+        case PZF_ACOS:
+            fArg = evalPop();
+            if (fArg < -1.0f || fArg > 1.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
+            evalPush((PZ_FLOAT)acos(fArg));
+            return;
+        case PZF_ATAN:  handleSingleParamFunc(atan);
+        case PZF_SQR:
+            fArg = evalPop();
+            if (fArg < 0.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
+            evalPush((PZ_FLOAT)sqrt(fArg));
+            return;
+        case PZF_EXP:
+            fArg = evalPop();
+            fResult = (PZ_FLOAT)exp(fArg);
+            if (evalIsInf(fResult)) {
+                EzMachine_SetError(pVm, EZRT_ERR_NUMERIC_OVERFLOW);
+            }
+            evalPush(fResult);
+            return;
+        case PZF_ABS:   handleSingleParamFunc(fabs);
+        case PZF_LOG:
+            fArg = evalPop();
+            if (fArg <= 0.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
+            evalPush((PZ_FLOAT)log(fArg));
+            return;
+        case PZF_LN:
+            fArg = evalPop();
+            if (fArg <= 0.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
             evalPush((PZ_FLOAT)(log(fArg) / log(PZ_E)));
             return;
-        }
     }
 }
 
-PZ_FLOAT EzMachine_Eval (EzMachine* pVm) {
-    int i;
-    PZ_FLOAT fLeft, fRight;
+static void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd);
 
-    pVm->iStackSize = 0;
-    
-    for (i = 0; i < pVm->iInstructionLength; ++i) {
+static PZ_FLOAT EzMachine_EvalAt(EzMachine* pVm, int iBegin, int iEnd,
+                                 int iVarIndex, PZ_FLOAT fX, int iBase) {
+    PZ_FLOAT fSaved = pVm->pVariableValueArray[iVarIndex];
+    PZ_FLOAT fValue;
+
+    pVm->pVariableValueArray[iVarIndex] = fX;
+    pVm->iStackSize = iBase;
+    EzMachine_ExecRange(pVm, iBegin, iEnd);
+    fValue = (pVm->iStackSize > iBase) ? pVm->pStack[iBase] : 0.0f;
+    pVm->pVariableValueArray[iVarIndex] = fSaved;
+
+    return fValue;
+}
+
+static PZ_FLOAT EzMachine_Simpson(EzMachine* pVm, int iBegin, int iEnd,
+                                  int iVarIndex, PZ_FLOAT fLow, PZ_FLOAT fHigh,
+                                  int n, int iBase) {
+    PZ_FLOAT fH = (fHigh - fLow) / (PZ_FLOAT)n;
+    PZ_FLOAT fSum = EzMachine_EvalAt(pVm, iBegin, iEnd, iVarIndex, fLow, iBase)
+                  + EzMachine_EvalAt(pVm, iBegin, iEnd, iVarIndex, fHigh, iBase);
+    int i;
+
+    for (i = 1; i < n; ++i) {
+        PZ_FLOAT fWeight = (i & 1) ? 4.0f : 2.0f;
+        fSum += fWeight * EzMachine_EvalAt(
+            pVm, iBegin, iEnd, iVarIndex, fLow + fH * (PZ_FLOAT)i, iBase
+        );
+    }
+
+    return fSum * fH / 3.0f;
+}
+
+static PZ_FLOAT EzMachine_Integrate(EzMachine* pVm, int iBegin, int iEnd,
+                                    int iVarIndex, PZ_FLOAT fLow, PZ_FLOAT fHigh,
+                                    int iBase) {
+    PZ_FLOAT fPrev = 0.0f;
+    PZ_FLOAT fCur = 0.0f;
+    int n = 2;
+    int i;
+
+    for (i = 0; i < EZ_INTEGRATION_MAX_ITER; ++i, n <<= 1) {
+        fCur = EzMachine_Simpson(pVm, iBegin, iEnd, iVarIndex, fLow, fHigh, n, iBase);
+        if (i > 0 && fabs(fCur - fPrev) <= EZ_NUMERIC_TOL * (1.0f + fabs(fCur))) {
+            return fCur;
+        }
+        fPrev = fCur;
+    }
+
+    EzMachine_SetError(pVm, EZRT_ERR_INTEGRATION_TIMEOUT);
+    return fCur;
+}
+
+static PZ_FLOAT EzMachine_Differentiate(EzMachine* pVm, int iBegin, int iEnd,
+                                        int iVarIndex, PZ_FLOAT fValue, int iBase) {
+    PZ_FLOAT fStep = EZ_DIFF_STEP * (fabs(fValue) > 1.0f ? (PZ_FLOAT)fabs(fValue) : 1.0f);
+    PZ_FLOAT fPlus = EzMachine_EvalAt(pVm, iBegin, iEnd, iVarIndex, fValue + fStep, iBase);
+    PZ_FLOAT fMinus = EzMachine_EvalAt(pVm, iBegin, iEnd, iVarIndex, fValue - fStep, iBase);
+
+    return (fPlus - fMinus) / (2.0f * fStep);
+}
+
+static void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd) {
+    int i;
+    PZ_FLOAT fLeft, fRight, fResult;
+
+    for (i = iBegin; i < iEnd; ++i) {
         const EzInstruction* pInst = pVm->pInstructions + i;
         switch (pInst->iOpCode) {
             default:
@@ -213,21 +321,44 @@ PZ_FLOAT EzMachine_Eval (EzMachine* pVm) {
             case EZOP_DIV:
                 fRight = evalPop();
                 fLeft = evalPop();
+                if (fRight == 0.0f) {
+                    EzMachine_SetError(pVm, EZRT_ERR_DIVISION_BY_ZERO);
+                }
                 evalPush(fLeft / fRight);
                 break;
             case EZOP_POW:
                 fRight = evalPop();
                 fLeft = evalPop();
-                evalPush((PZ_FLOAT)pow(fLeft, fRight));
+                if (fLeft == 0.0f && fRight < 0.0f) {
+                    EzMachine_SetError(pVm, EZRT_ERR_DIVISION_BY_ZERO);
+                }
+                fResult = (PZ_FLOAT)pow(fLeft, fRight);
+                if (evalIsNan(fResult)) {
+                    EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+                }
+                else if (evalIsInf(fResult)) {
+                    EzMachine_SetError(pVm, EZRT_ERR_NUMERIC_OVERFLOW);
+                }
+                evalPush(fResult);
                 break;
             case EZOP_INTDIV:
                 fRight = evalPop();
                 fLeft = evalPop();
+                if ((int)fRight == 0) {
+                    EzMachine_SetError(pVm, EZRT_ERR_DIVISION_BY_ZERO);
+                    evalPush(0.0f);
+                    break;
+                }
                 evalPush((PZ_FLOAT)((int)fLeft / (int)fRight));
                 break;
             case EZOP_MOD:
                 fRight = evalPop();
                 fLeft = evalPop();
+                if ((int)fRight == 0) {
+                    EzMachine_SetError(pVm, EZRT_ERR_DIVISION_BY_ZERO);
+                    evalPush(0.0f);
+                    break;
+                }
                 evalPush((PZ_FLOAT)((int)fLeft % (int)fRight));
                 break;
             case EZOP_NOT:
@@ -283,8 +414,46 @@ PZ_FLOAT EzMachine_Eval (EzMachine* pVm) {
             case EZOP_FUNC:
                 EzMachine_Function(pVm, pInst->uData.iFuncIndex);
                 break;
+            case EZOP_INT: {
+                PZ_FLOAT fUpper = evalPop();
+                PZ_FLOAT fLower = evalPop();
+                int iBase = pVm->iStackSize;
+                PZ_FLOAT fValue = EzMachine_Integrate(
+                    pVm,
+                    pInst->uData.sSubProgram.iStart,
+                    pInst->uData.sSubProgram.iEnd,
+                    pInst->uData.sSubProgram.iVarIndex,
+                    fLower, fUpper, iBase
+                );
+                pVm->iStackSize = iBase;
+                evalPush(fValue);
+                i = pInst->uData.sSubProgram.iEnd - 1;
+                break;
+            }
+            case EZOP_DIF: {
+                PZ_FLOAT fValue = evalPop();
+                int iBase = pVm->iStackSize;
+                PZ_FLOAT fDerivative = EzMachine_Differentiate(
+                    pVm,
+                    pInst->uData.sSubProgram.iStart,
+                    pInst->uData.sSubProgram.iEnd,
+                    pInst->uData.sSubProgram.iVarIndex,
+                    fValue, iBase
+                );
+                pVm->iStackSize = iBase;
+                evalPush(fDerivative);
+                i = pInst->uData.sSubProgram.iEnd - 1;
+                break;
+            }
         }
     }
+}
 
-    return pVm->pStack[0];
+PZ_FLOAT EzMachine_Eval (EzMachine* pVm) {
+    pVm->iStackSize = 0;
+    pVm->iLastError = EZRT_ERR_NONE;
+
+    EzMachine_ExecRange(pVm, 0, pVm->iInstructionLength);
+
+    return pVm->iStackSize > 0 ? pVm->pStack[0] : 0.0f;
 }

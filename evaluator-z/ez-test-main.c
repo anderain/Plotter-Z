@@ -130,6 +130,23 @@ int main(int argc, char* argv[]) {
         }
         printFloatPretty(fResult);
         printf("\n");
+
+        switch (pVm->iLastError) {
+            case EZRT_ERR_NONE:
+                break;
+            case EZRT_ERR_DIVISION_BY_ZERO:
+                printf("DIVISION_BY_ZERO\n");
+                break;
+            case EZRT_ERR_DOMAIN_ERROR:
+                printf("DOMAIN_ERROR\n");
+                break;
+            case EZRT_ERR_NUMERIC_OVERFLOW:
+                printf("NUMERIC_OVERFLOW\n");
+                break;
+            case EZRT_ERR_INTEGRATION_TIMEOUT:
+                printf("INTEGRATION_TIMEOUT\n");
+                break;
+        }
     }
 
 cleanUp:
