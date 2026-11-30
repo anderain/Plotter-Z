@@ -58,6 +58,12 @@ EVAL_TESTS = [
     ("ln(1)",          {},                          0.0,     "ln(1)"),
     ("log(100)",       {},                          2.0,     "log base 10"),
     ("log(2,8)",       {},                          3.0,     "log with base"),
+    ("sinh(0)",        {},                          0.0,     "sinh"),
+    ("cosh(0)",        {},                          1.0,     "cosh"),
+    ("tanh(0)",        {},                          0.0,     "tanh"),
+    ("asinh(0)",       {},                          0.0,     "asinh"),
+    ("acosh(1)",       {},                          0.0,     "acosh"),
+    ("atanh(0)",       {},                          0.0,     "atanh"),
     ("x/y+z",          {"x": 10, "y": 4, "z": 1.5}, 4.0,    "Mixed vars and literals"),
     ("exp(0)",         {},                          1.0,     "exp(0)"),
 ]

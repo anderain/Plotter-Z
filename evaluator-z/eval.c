@@ -169,6 +169,41 @@ static void EzMachine_SetError(EzMachine* pVm, EzRtError iError) {
     }
 }
 
+static PZ_FLOAT EzMath_Sinh(PZ_FLOAT fX) {
+    return (PZ_FLOAT)((exp(fX) - exp(-fX)) / 2.0);
+}
+
+static PZ_FLOAT EzMath_Cosh(PZ_FLOAT fX) {
+    return (PZ_FLOAT)((exp(fX) + exp(-fX)) / 2.0);
+}
+
+static PZ_FLOAT EzMath_Tanh(PZ_FLOAT fX) {
+    PZ_FLOAT fExp;
+
+    if (fX >= 0.0f) {
+        fExp = (PZ_FLOAT)exp(-2.0 * fX);
+        return (1.0f - fExp) / (1.0f + fExp);
+    }
+
+    fExp = (PZ_FLOAT)exp(2.0 * fX);
+    return (fExp - 1.0f) / (fExp + 1.0f);
+}
+
+static PZ_FLOAT EzMath_ASinh(PZ_FLOAT fX) {
+    PZ_FLOAT fAbs = (PZ_FLOAT)fabs(fX);
+    PZ_FLOAT fResult = (PZ_FLOAT)log(fAbs + (PZ_FLOAT)sqrt(fAbs * fAbs + 1.0f));
+
+    return (fX < 0.0f) ? -fResult : fResult;
+}
+
+static PZ_FLOAT EzMath_ACosh(PZ_FLOAT fX) {
+    return (PZ_FLOAT)log(fX + (PZ_FLOAT)sqrt(fX * fX - 1.0f));
+}
+
+static PZ_FLOAT EzMath_ATanh(PZ_FLOAT fX) {
+    return (PZ_FLOAT)(0.5 * log((1.0 + fX) / (1.0 - fX)));
+}
+
 static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
     PZ_FLOAT fArg;
     PZ_FLOAT fBase;
@@ -232,6 +267,52 @@ static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
                 EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
             }
             evalPush((PZ_FLOAT)(log(fArg) / log(fBase)));
+            return;
+        case PZF_SINH:
+            fArg = evalPop();
+            fResult = EzMath_Sinh(fArg);
+            if (evalIsInf(fResult)) {
+                EzMachine_SetError(pVm, EZRT_ERR_NUMERIC_OVERFLOW);
+            }
+            evalPush(fResult);
+            return;
+        case PZF_COSH:
+            fArg = evalPop();
+            fResult = EzMath_Cosh(fArg);
+            if (evalIsInf(fResult)) {
+                EzMachine_SetError(pVm, EZRT_ERR_NUMERIC_OVERFLOW);
+            }
+            evalPush(fResult);
+            return;
+        case PZF_TANH:
+            fArg = evalPop();
+            evalPush(EzMath_Tanh(fArg));
+            return;
+        case PZF_ASINH:
+            fArg = evalPop();
+            fResult = EzMath_ASinh(fArg);
+            if (evalIsInf(fResult)) {
+                EzMachine_SetError(pVm, EZRT_ERR_NUMERIC_OVERFLOW);
+            }
+            evalPush(fResult);
+            return;
+        case PZF_ACOSH:
+            fArg = evalPop();
+            if (fArg < 1.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
+            fResult = EzMath_ACosh(fArg);
+            if (evalIsInf(fResult)) {
+                EzMachine_SetError(pVm, EZRT_ERR_NUMERIC_OVERFLOW);
+            }
+            evalPush(fResult);
+            return;
+        case PZF_ATANH:
+            fArg = evalPop();
+            if (fArg <= -1.0f || fArg >= 1.0f) {
+                EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+            }
+            evalPush(EzMath_ATanh(fArg));
             return;
     }
 }

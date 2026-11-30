@@ -42,6 +42,12 @@ EzInterval* IA_SquareRoot           (EzInterval*, EzInterval*);
 EzInterval* IA_Log                  (EzInterval*, EzInterval*);
 EzInterval* IA_NaturalExponential   (EzInterval*, EzInterval*);
 EzInterval* IA_Absolute             (EzInterval*, EzInterval*);
+EzInterval* IA_Sinh                 (EzInterval*, EzInterval*);
+EzInterval* IA_Cosh                 (EzInterval*, EzInterval*);
+EzInterval* IA_Tanh                 (EzInterval*, EzInterval*);
+EzInterval* IA_ASinh                (EzInterval*, EzInterval*);
+EzInterval* IA_ACosh                (EzInterval*, EzInterval*);
+EzInterval* IA_ATanh                (EzInterval*, EzInterval*);
 
 EzIaMachine* EzIaMachine_CreateFrom (const EzMachine* pVm) {
     EzIaMachine* pIaVm;
@@ -148,6 +154,12 @@ static void EzAiMachine_Function (EzIaMachine* pIaVm, PzFuncIndex iFuncIndex) {
             IA_EvalPush(ivlQuotient);
             return;
         }
+        case PZF_SINH:  IA_HandleSingleParamFunc(IA_Sinh);
+        case PZF_COSH:  IA_HandleSingleParamFunc(IA_Cosh);
+        case PZF_TANH:  IA_HandleSingleParamFunc(IA_Tanh);
+        case PZF_ASINH: IA_HandleSingleParamFunc(IA_ASinh);
+        case PZF_ACOSH: IA_HandleSingleParamFunc(IA_ACosh);
+        case PZF_ATANH: IA_HandleSingleParamFunc(IA_ATanh);
     }
 }
 
@@ -501,6 +513,92 @@ EzInterval* IA_Log(EzInterval* pIvlArg, EzInterval* pIvlOut) {
     PZ_FLOAT safeHigh = IA_MAX(1e-15, pIvlArg->fHigh);
     pIvlOut->fLow = log(safeLow);
     pIvlOut->fHigh = log(safeHigh);
+    return pIvlOut;
+}
+
+static PZ_FLOAT evalSinhPoint(PZ_FLOAT fX) {
+    return (PZ_FLOAT)((exp(fX) - exp(-fX)) / 2.0);
+}
+
+static PZ_FLOAT evalCoshPoint(PZ_FLOAT fX) {
+    return (PZ_FLOAT)((exp(fX) + exp(-fX)) / 2.0);
+}
+
+static PZ_FLOAT evalTanhPoint(PZ_FLOAT fX) {
+    PZ_FLOAT fExp;
+
+    if (fX >= 0.0f) {
+        fExp = (PZ_FLOAT)exp(-2.0 * fX);
+        return (1.0f - fExp) / (1.0f + fExp);
+    }
+
+    fExp = (PZ_FLOAT)exp(2.0 * fX);
+    return (fExp - 1.0f) / (fExp + 1.0f);
+}
+
+static PZ_FLOAT evalASinhPoint(PZ_FLOAT fX) {
+    PZ_FLOAT fAbs = (PZ_FLOAT)fabs(fX);
+    PZ_FLOAT fResult = (PZ_FLOAT)log(fAbs + (PZ_FLOAT)sqrt(fAbs * fAbs + 1.0f));
+
+    return (fX < 0.0f) ? -fResult : fResult;
+}
+
+static PZ_FLOAT evalACoshPoint(PZ_FLOAT fX) {
+    return (PZ_FLOAT)log(fX + (PZ_FLOAT)sqrt(fX * fX - 1.0f));
+}
+
+static PZ_FLOAT evalATanhPoint(PZ_FLOAT fX) {
+    return (PZ_FLOAT)(0.5 * log((1.0 + fX) / (1.0 - fX)));
+}
+
+EzInterval* IA_Sinh(EzInterval* pIvlArg, EzInterval* pIvlOut) {
+    pIvlOut->fLow = evalSinhPoint(pIvlArg->fLow);
+    pIvlOut->fHigh = evalSinhPoint(pIvlArg->fHigh);
+    return pIvlOut;
+}
+
+EzInterval* IA_Cosh(EzInterval* pIvlArg, EzInterval* pIvlOut) {
+    PZ_FLOAT fLow = evalCoshPoint(pIvlArg->fLow);
+    PZ_FLOAT fHigh = evalCoshPoint(pIvlArg->fHigh);
+
+    if (pIvlArg->fLow <= 0.0f && pIvlArg->fHigh >= 0.0f) {
+        pIvlOut->fLow = 1.0f;
+        pIvlOut->fHigh = IA_MAX(fLow, fHigh);
+    }
+    else {
+        pIvlOut->fLow = IA_MIN(fLow, fHigh);
+        pIvlOut->fHigh = IA_MAX(fLow, fHigh);
+    }
+    return pIvlOut;
+}
+
+EzInterval* IA_Tanh(EzInterval* pIvlArg, EzInterval* pIvlOut) {
+    pIvlOut->fLow = evalTanhPoint(pIvlArg->fLow);
+    pIvlOut->fHigh = evalTanhPoint(pIvlArg->fHigh);
+    return pIvlOut;
+}
+
+EzInterval* IA_ASinh(EzInterval* pIvlArg, EzInterval* pIvlOut) {
+    pIvlOut->fLow = evalASinhPoint(pIvlArg->fLow);
+    pIvlOut->fHigh = evalASinhPoint(pIvlArg->fHigh);
+    return pIvlOut;
+}
+
+EzInterval* IA_ACosh(EzInterval* pIvlArg, EzInterval* pIvlOut) {
+    PZ_FLOAT fLow = IA_MAX(1.0f, pIvlArg->fLow);
+    PZ_FLOAT fHigh = IA_MAX(1.0f, pIvlArg->fHigh);
+
+    pIvlOut->fLow = evalACoshPoint(fLow);
+    pIvlOut->fHigh = evalACoshPoint(fHigh);
+    return pIvlOut;
+}
+
+EzInterval* IA_ATanh(EzInterval* pIvlArg, EzInterval* pIvlOut) {
+    PZ_FLOAT fLow = IA_MAX(-0.999999f, IA_MIN(0.999999f, pIvlArg->fLow));
+    PZ_FLOAT fHigh = IA_MAX(-0.999999f, IA_MIN(0.999999f, pIvlArg->fHigh));
+
+    pIvlOut->fLow = evalATanhPoint(fLow);
+    pIvlOut->fHigh = evalATanhPoint(fHigh);
     return pIvlOut;
 }
 

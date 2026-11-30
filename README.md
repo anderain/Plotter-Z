@@ -18,6 +18,7 @@ Install the `.prc` file via HotSync and run it.
 Connect the calculator to your PC via USB and use **FA-124** to transfer the `.g1a` file, or copy it directly through Windows Explorer, or via an SD card to the calculator's storage.
 
 ## Supported Functions
+Functions are called as `name(arg1, arg2, ...)`. Functions with multiple argument forms, such as `log(x)` and `log(m,n)`, are listed as separate rows.
 The following mathematical functions can be used in expressions:
 
 | Function | Description | Parameters |
@@ -34,6 +35,12 @@ The following mathematical functions can be used in expressions:
 | `log(x)` | Common logarithm (base 10) | 1 |
 | `log(m,n)` | Logarithm of `n` to base `m` | 2 |
 | `ln(x)` | Natural logarithm | 1 |
+| `sinh(x)` | Hyperbolic sine | 1 |
+| `cosh(x)` | Hyperbolic cosine | 1 |
+| `tanh(x)` | Hyperbolic tangent | 1 |
+| `asinh(x)` | Inverse hyperbolic sine | 1 |
+| `acosh(x)` | Inverse hyperbolic cosine | 1 |
+| `atanh(x)` | Inverse hyperbolic tangent | 1 |
 
 ## Usage
 ### Windows CE

@@ -14,7 +14,13 @@ typedef enum {
     PZF_ABS,
     PZF_LOG,
     PZF_LN,
-    PZF_LOG_BASE
+    PZF_LOG_BASE,
+    PZF_SINH,
+    PZF_COSH,
+    PZF_TANH,
+    PZF_ASINH,
+    PZF_ACOSH,
+    PZF_ATANH
 } PzFuncIndex;
 
 typedef struct {
