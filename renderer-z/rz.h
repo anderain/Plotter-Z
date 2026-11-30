@@ -24,7 +24,8 @@ typedef enum tagRenderNodeType {
     RN_SUPERSCRIPT  = 64,
     RN_OVERUNDER    = 128,
     RN_BIG_SYMBOL   = 256,
-    RN_VERTICAL     = 512
+    RN_VERTICAL     = 512,
+    RN_SUBSCRIPT    = 1024
 } RenderNodeType;
 
 typedef enum tagBigSymbolType {
@@ -78,6 +79,10 @@ typedef struct tagRenderNode {
         struct {
             Vlist* pList; /* RenderNode* */
         } sVertical;
+        struct {
+            struct tagRenderNode* pBody;
+            struct tagRenderNode* pScript;
+        } sSubscript;
     } uData;
 } RenderNode;
 

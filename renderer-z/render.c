@@ -134,6 +134,16 @@ void RenderNode_CalculateSize(RenderNode* pNode, const RenderConfig* pConfig) {
             pNode->sLayout.iDescent = pBody->sLayout.iDescent;
             break;
         }
+        case RN_SUBSCRIPT: {
+            RenderNode* pBody = pNode->uData.sSubscript.pBody;
+            RenderNode* pScript = pNode->uData.sSubscript.pScript;
+            RenderNode_CalculateSize(pBody, pConfig);
+            RenderNode_CalculateSize(pScript, pConfig);
+            pNode->sLayout.iWidth = pBody->sLayout.iWidth + pScript->sLayout.iWidth;
+            pNode->sLayout.iAscent = pBody->sLayout.iAscent;
+            pNode->sLayout.iDescent = pBody->sLayout.iDescent + (pScript->sLayout.iAscent + pScript->sLayout.iDescent - pConfig->sFont.iHeight / 2);
+            break;
+        }
         case RN_OVERUNDER: {
             RenderNode* pOver = pNode->uData.sOverunder.pOver;
             RenderNode* pBase = pNode->uData.sOverunder.pBase;
@@ -378,6 +388,18 @@ void RenderNode_Draw(RenderNode* pNode, const RenderConfig* pConfig, int iStartX
             y = iBaseline - pNode->sLayout.iAscent + pScript->sLayout.iAscent;
             RenderNode_Draw(pScript, pConfig, x, y);
             
+            break;
+        }
+        case RN_SUBSCRIPT: {
+            RenderNode* pBody = pNode->uData.sSubscript.pBody;
+            RenderNode* pScript = pNode->uData.sSubscript.pScript;
+
+            RenderNode_Draw(pBody, pConfig, iStartX, iBaseline);
+            RenderNode_Draw(
+                pScript, pConfig,
+                iStartX + pBody->sLayout.iWidth,
+                iBaseline + pNode->sLayout.iDescent - pScript->sLayout.iDescent
+            );
             break;
         }
         case RN_OVERUNDER: {

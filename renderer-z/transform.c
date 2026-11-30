@@ -67,6 +67,10 @@ RenderNode* RenderNode_Create(RenderNodeType iType) {
         case RN_VERTICAL:
             pNode->uData.sVertical.pList = vlNewList();  
             break;
+        case RN_SUBSCRIPT:
+            pNode->uData.sSubscript.pBody = NULL;
+            pNode->uData.sSubscript.pScript = NULL;
+            break;
     }
 
     return pNode;
@@ -119,6 +123,10 @@ static void cleanUpRenderNode(RenderNode* pNode) {
             if (pNode->uData.sVertical.pList) {
                 vlDestroy(pNode->uData.sVertical.pList, destroyRenderNodeVoidPtr);
             }
+            break;
+        case RN_SUBSCRIPT:
+            RenderNode_Destroy(pNode->uData.sSubscript.pBody);
+            RenderNode_Destroy(pNode->uData.sSubscript.pScript);
             break;
     }
 }
@@ -332,6 +340,65 @@ static void transformIndefiniteIntegral(RenderNode* pParentHorz, const FzAstNode
     vlPushBack(pParentHorz->uData.sHorizontal.pList, pAppended);
 }
 
+static void transformDerivative(RenderNode* pParentHorz, const FzAstNode* pAstNode, int bNumeric) {
+    VlistNode* pArg1st = pAstNode->uData.sFunctionCall.pListArguments->pHead;
+    VlistNode* pArg2nd = pArg1st->pNext;
+    const FzAstNode* pAstExpr;
+    RenderNode* pDerivative = createRenderNode(RN_HORIZONTAL);
+    RenderNode* pStack = createRenderNode(RN_STACK);
+    RenderNode* pTop = createRenderNode(RN_HORIZONTAL);
+    RenderNode* pBottom = createRenderNode(RN_HORIZONTAL);
+    RenderNode* pOperand = createRenderNode(RN_ENCLOSURE);
+    RenderNode* pCharDTop = createRenderNode(RN_SPECIAL_CHAR);
+    RenderNode* pCharDBottom = createRenderNode(RN_SPECIAL_CHAR);
+
+    /* Numerator: [d] */
+    pCharDTop->uData.sSpecialChar.c = 'd';
+    vlPushBack(pTop->uData.sHorizontal.pList, pCharDTop);
+
+    /* Denominator: [d][var] */
+    pCharDBottom->uData.sSpecialChar.c = 'd';
+    vlPushBack(pBottom->uData.sHorizontal.pList, pCharDBottom);
+    transform(pBottom, (const FzAstNode *)pArg1st->pData);
+
+    pStack->uData.sStack.pTop = pTop;
+    pStack->uData.sStack.pBottom = pBottom;
+    vlPushBack(pDerivative->uData.sHorizontal.pList, pStack);
+
+    /* Operand: ([expr]) */
+    pAstExpr = bNumeric ?
+        (const FzAstNode *)pArg2nd->pNext->pData :
+        (const FzAstNode *)pArg2nd->pData;
+    if (pAstExpr->iType == AST_PAREN) {
+        pAstExpr = pAstExpr->uData.sParen.pAstExpr;
+    }
+    pOperand->uData.sEnclosure.pContent = createRenderNode(RN_HORIZONTAL);
+    transform(pOperand->uData.sEnclosure.pContent, pAstExpr);
+    vlPushBack(pDerivative->uData.sHorizontal.pList, pOperand);
+
+    if (!bNumeric) {
+        vlPushBack(pParentHorz->uData.sHorizontal.pList, pDerivative);
+    }
+    else {
+        /* Subscript: [|][var][=][val] */
+        RenderNode* pSubscript = createRenderNode(RN_SUBSCRIPT);
+        RenderNode* pScript = createRenderNode(RN_HORIZONTAL);
+        RenderNode* pBar = createRenderNode(RN_SPECIAL_CHAR);
+        RenderNode* pEqual = createRenderNode(RN_SPECIAL_CHAR);
+
+        pBar->uData.sSpecialChar.c = '|';
+        pEqual->uData.sSpecialChar.c = '=';
+        vlPushBack(pScript->uData.sHorizontal.pList, pBar);
+        transform(pScript, (const FzAstNode *)pArg1st->pData);
+        vlPushBack(pScript->uData.sHorizontal.pList, pEqual);
+        transform(pScript, (const FzAstNode *)pArg2nd->pData);
+
+        pSubscript->uData.sSubscript.pBody = pDerivative;
+        pSubscript->uData.sSubscript.pScript = pScript;
+        vlPushBack(pParentHorz->uData.sHorizontal.pList, pSubscript);
+    }
+}
+
 static void transformLimitLike(RenderNode* pParentHorz, const FzAstNode* pAstNode, const StringView* psvFuncName) {
     RenderNode* pOverunder = createRenderNode(RN_OVERUNDER);
     RenderNode* pLimitText = createRenderNode(RN_TEXT);
@@ -438,6 +505,12 @@ static void transformFunctionCall(RenderNode* pParentHorz, const FzAstNode* pAst
         transformIndefiniteIntegral(pParentHorz, pAstNode);
         
     }
+    else if (Utils_StringViewEqual(psvFuncName, "dif") && iNumArg == 2) {
+        transformDerivative(pParentHorz, pAstNode, 0);
+    }
+    else if (Utils_StringViewEqual(psvFuncName, "dif") && iNumArg == 3) {
+        transformDerivative(pParentHorz, pAstNode, 1);
+    }
     else if (Utils_StringViewEqual(psvFuncName, "lim") && iNumArg == 3) {
         transformLimitLike(pParentHorz, pAstNode, psvFuncName);
     }
@@ -517,6 +590,10 @@ static void reduceHorizontal(RenderNode* pNode) {
         case RN_SUPERSCRIPT:
             reduceHorizontal(pNode->uData.sSuperscript.pBody);
             reduceHorizontal(pNode->uData.sSuperscript.pScript);
+            break;
+        case RN_SUBSCRIPT:
+            reduceHorizontal(pNode->uData.sSubscript.pBody);
+            reduceHorizontal(pNode->uData.sSubscript.pScript);
             break;
         case RN_VERTICAL: {
             VlistNode* pListNode;

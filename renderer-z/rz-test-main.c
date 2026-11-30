@@ -130,6 +130,28 @@ void printRenderNode(int iLevel, const RenderNode* pNode) {
             printf("</Superscript>");
             printNewline();
             break;
+        case RN_SUBSCRIPT:
+            printIndent(iLevel);
+            printf("<Subscript>");
+            printNewline();
+            printIndent(iLevel + 1);
+            printf("<Body>");
+            printNewline();
+            printRenderNode(iLevel + 2, pNode->uData.sSubscript.pBody);
+            printIndent(iLevel + 1);
+            printf("</Body>");
+            printNewline();
+            printIndent(iLevel + 1);
+            printf("<Script>");
+            printNewline();
+            printRenderNode(iLevel + 2, pNode->uData.sSubscript.pScript);
+            printIndent(iLevel + 1);
+            printf("</Script>");
+            printNewline();
+            printIndent(iLevel);
+            printf("</Subscript>");
+            printNewline();
+            break;
         case RN_OVERUNDER:
             printIndent(iLevel);
             printf("<Overunder>");
