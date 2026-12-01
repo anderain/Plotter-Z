@@ -48,6 +48,10 @@ The following mathematical functions can be used in expressions:
 |----------|-------------|------------|
 | `int(var, lower, upper, expr)` | Definite integral of `expr` with respect to `var` | 4 |
 | `dif(var, val, expr)` | Numerical derivative of `expr` with respect to `var` at `val` | 3 |
+| `sum(var, lower, upper, expr)` | Summation of `expr` over integer `var` from `lower` to `upper` | 4 |
+| `prd(var, lower, upper, expr)` | Product of `expr` over integer `var` from `lower` to `upper` | 4 |
+
+`sum` and `prd` include both bounds, round non-integer bounds inward, and return `0` / `1` respectively for an empty range. Series evaluation stops with `SERIES_TIMEOUT` after too many iterations. The iteration variable must be a variable declared by the host application, such as `x`, `y`, or `t`.
 
 The renderer also supports the indefinite integral `int(var, expr)` and symbolic derivative `dif(var, expr)`. These two forms are display-only and cannot be evaluated numerically.
 

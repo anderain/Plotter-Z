@@ -21,7 +21,7 @@ static const char* EzOpCodeName[] = {
     /* Function call */
     "FUNC",
     /* Numerical calculus */
-    "INT", "DIF"
+    "INT", "DIF", "SUM", "PRD"
 };
 
 const char* EzOpCode_GetName(EzOpCode iCode) {
@@ -380,6 +380,51 @@ static PZ_FLOAT EzMachine_Differentiate(EzMachine* pVm, int iBegin, int iEnd,
     return (fPlus - fMinus) / (2.0f * fStep);
 }
 
+static PZ_FLOAT EzMachine_Series(EzMachine* pVm, int iSubBegin, int iSubEnd,
+                                 int iVarIndex, PZ_FLOAT fLow, PZ_FLOAT fHigh,
+                                 int iBase, int bProduct) {
+    PZ_FLOAT fAcc = bProduct ? 1.0f : 0.0f;
+    double dStart = ceil((double)fLow);
+    double dEnd = floor((double)fHigh);
+    double dX;
+    int iCount = 0;
+
+    if (evalIsNan(fLow) || evalIsNan(fHigh) ||
+        evalIsInf(fLow) || evalIsInf(fHigh)) {
+        EzMachine_SetError(pVm, EZRT_ERR_DOMAIN_ERROR);
+        return fAcc;
+    }
+
+    for (dX = dStart; dX <= dEnd; dX += 1.0) {
+        PZ_FLOAT fTerm;
+
+        if (iCount >= EZ_SERIES_MAX_ITER) {
+            EzMachine_SetError(pVm, EZRT_ERR_SERIES_TIMEOUT);
+            break;
+        }
+        iCount++;
+
+        fTerm = EzMachine_EvalAt(
+            pVm, iSubBegin, iSubEnd, iVarIndex, (PZ_FLOAT)dX, iBase
+        );
+
+        if (bProduct) {
+            fAcc *= fTerm;
+        }
+        else {
+            fAcc += fTerm;
+        }
+
+        if (evalIsInf(fAcc) || evalIsNan(fAcc)) {
+            EzMachine_SetError(pVm, EZRT_ERR_NUMERIC_OVERFLOW);
+            break;
+        }
+    }
+
+    pVm->iStackSize = iBase;
+    return fAcc;
+}
+
 static void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd) {
     int i;
     PZ_FLOAT fLeft, fRight, fResult;
@@ -532,6 +577,24 @@ static void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd) {
                 );
                 pVm->iStackSize = iBase;
                 evalPush(fDerivative);
+                i = pInst->uData.sSubProgram.iEnd - 1;
+                break;
+            }
+            case EZOP_SUM:
+            case EZOP_PRD: {
+                PZ_FLOAT fUpper = evalPop();
+                PZ_FLOAT fLower = evalPop();
+                int iBase = pVm->iStackSize;
+                PZ_FLOAT fValue = EzMachine_Series(
+                    pVm,
+                    pInst->uData.sSubProgram.iStart,
+                    pInst->uData.sSubProgram.iEnd,
+                    pInst->uData.sSubProgram.iVarIndex,
+                    fLower, fUpper, iBase,
+                    pInst->iOpCode == EZOP_PRD
+                );
+                pVm->iStackSize = iBase;
+                evalPush(fValue);
                 i = pInst->uData.sSubProgram.iEnd - 1;
                 break;
             }

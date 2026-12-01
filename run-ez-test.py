@@ -64,6 +64,8 @@ EVAL_TESTS = [
     ("asinh(0)",       {},                          0.0,     "asinh"),
     ("acosh(1)",       {},                          0.0,     "acosh"),
     ("atanh(0)",       {},                          0.0,     "atanh"),
+    ("sum(k,1,3,k)",   {"k": 0},                    6.0,     "sum"),
+    ("prd(k,1,4,k)",   {"k": 0},                    24.0,    "prd"),
     ("x/y+z",          {"x": 10, "y": 4, "z": 1.5}, 4.0,    "Mixed vars and literals"),
     ("exp(0)",         {},                          1.0,     "exp(0)"),
 ]

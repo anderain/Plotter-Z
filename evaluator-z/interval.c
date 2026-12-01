@@ -304,6 +304,17 @@ EzInterval* EzIaMachine_Eval (EzIaMachine* pIaVm, EzInterval* pIvlOut) {
                 i = pInst->uData.sSubProgram.iEnd - 1;
                 break;
             }
+            case EZOP_SUM:
+            case EZOP_PRD: {
+                EzInterval ivlDummy;
+                IA_EvalPop(ivlDummy);
+                IA_EvalPop(ivlDummy);
+                ivlDummy.fLow = -PZ_INFINITY;
+                ivlDummy.fHigh = PZ_INFINITY;
+                IA_EvalPush(ivlDummy);
+                i = pInst->uData.sSubProgram.iEnd - 1;
+                break;
+            }
         }
     }
 

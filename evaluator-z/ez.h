@@ -37,7 +37,8 @@ typedef enum {
     /* Function call */
     EZOP_FUNC,
     /* Numerical calculus */
-    EZOP_INT, EZOP_DIF
+    EZOP_INT, EZOP_DIF,
+    EZOP_SUM, EZOP_PRD
 } EzOpCode;
 
 typedef struct {
@@ -63,7 +64,8 @@ typedef enum {
     EZRT_ERR_DIVISION_BY_ZERO,
     EZRT_ERR_DOMAIN_ERROR,
     EZRT_ERR_NUMERIC_OVERFLOW,
-    EZRT_ERR_INTEGRATION_TIMEOUT
+    EZRT_ERR_INTEGRATION_TIMEOUT,
+    EZRT_ERR_SERIES_TIMEOUT
 } EzRtError;
 
 typedef struct tagEzMachine {
@@ -127,6 +129,7 @@ typedef enum {
 #define EZ_NUMERIC_TOL           (1.0e-4f)
 #define EZ_INTEGRATION_MAX_ITER  (10)
 #define EZ_DIFF_STEP             (1.0e-3f)
+#define EZ_SERIES_MAX_ITER       (10000)
 
 EzError             EzMachine_Compile               (EzMachine* pVm, const FzAstNode* pAstExpr, char* szErrorContent);
 

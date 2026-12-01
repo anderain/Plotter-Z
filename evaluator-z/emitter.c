@@ -74,11 +74,14 @@ static EzError estimateAndCheck(EzMachine* pVm, const FzAstNode* pAstNode, Estim
             const StringView* psvFuncName = &pAstNode->uData.sFunctionCall.svFunction;
             Vlist* pListArgs = pAstNode->uData.sFunctionCall.pListArguments;
             int bIsIntegral = Utils_StringViewEqual(psvFuncName, "int");
+            int bIsSum = Utils_StringViewEqual(psvFuncName, "sum");
+            int bIsProduct = Utils_StringViewEqual(psvFuncName, "prd");
+            int bIsBounded = bIsIntegral || bIsSum || bIsProduct;
             int bIsDerivative = Utils_StringViewEqual(psvFuncName, "dif");
             int i;
 
             /* Numerical calculus has special argument semantics */
-            if (bIsIntegral || bIsDerivative) {
+            if (bIsBounded || bIsDerivative) {
                 VlistNode* pArg1st;
                 VlistNode* pArg2nd;
                 VlistNode* pArg3rd;
@@ -86,7 +89,7 @@ static EzError estimateAndCheck(EzMachine* pVm, const FzAstNode* pAstNode, Estim
                 const FzAstNode* pAstVar;
                 int iStackBase;
 
-                if (pListArgs->iSize != (bIsIntegral ? 4 : 3)) {
+                if (pListArgs->iSize != (bIsBounded ? 4 : 3)) {
                     Utils_StringViewCopyToBuffer(szErrorContent, EZ_ERROR_CONTENT_LENGTH, psvFuncName);
                     return EZERR_FUNCTION_PARAM_MISMATCH;
                 }
@@ -94,7 +97,7 @@ static EzError estimateAndCheck(EzMachine* pVm, const FzAstNode* pAstNode, Estim
                 pArg1st = pListArgs->pHead;
                 pArg2nd = pArg1st->pNext;
                 pArg3rd = pArg2nd->pNext;
-                pArgExpr = bIsIntegral ? pArg3rd->pNext : pArg3rd;
+                pArgExpr = bIsBounded ? pArg3rd->pNext : pArg3rd;
                 pAstVar = (const FzAstNode *)pArg1st->pData;
                 iStackBase = pCtx->iStackSize;
 
@@ -111,7 +114,7 @@ static EzError estimateAndCheck(EzMachine* pVm, const FzAstNode* pAstNode, Estim
                 iErrorCode = estimateAndCheck(pVm, (FzAstNode *)pArg2nd->pData, pCtx, szErrorContent);
                 if (iErrorCode) return iErrorCode;
 
-                if (bIsIntegral) {
+                if (bIsBounded) {
                     /* Upper bound */
                     iErrorCode = estimateAndCheck(pVm, (FzAstNode *)pArg3rd->pData, pCtx, szErrorContent);
                     if (iErrorCode) return iErrorCode;
@@ -248,7 +251,7 @@ static int addInstructionSubProgram(EzMachine* pVm, EzOpCode iOpCode, int iVarIn
 }
 
 static void compile(EzMachine* pVm, const FzAstNode* pAstNode);
-static void compileIntegral(EzMachine* pVm, const FzAstNode* pAstNode);
+static void compileBoundedSubProgram(EzMachine* pVm, const FzAstNode* pAstNode, EzOpCode iOpCode);
 static void compileDerivative(EzMachine* pVm, const FzAstNode* pAstNode);
 
 static void compile(EzMachine* pVm, const FzAstNode* pAstNode) {
@@ -283,7 +286,15 @@ static void compile(EzMachine* pVm, const FzAstNode* pAstNode) {
             const StringView* psvFuncName = &pAstNode->uData.sFunctionCall.svFunction;
 
             if (Utils_StringViewEqual(psvFuncName, "int")) {
-                compileIntegral(pVm, pAstNode);
+                compileBoundedSubProgram(pVm, pAstNode, EZOP_INT);
+                break;
+            }
+            if (Utils_StringViewEqual(psvFuncName, "sum")) {
+                compileBoundedSubProgram(pVm, pAstNode, EZOP_SUM);
+                break;
+            }
+            if (Utils_StringViewEqual(psvFuncName, "prd")) {
+                compileBoundedSubProgram(pVm, pAstNode, EZOP_PRD);
                 break;
             }
             if (Utils_StringViewEqual(psvFuncName, "dif")) {
@@ -315,7 +326,7 @@ static void compile(EzMachine* pVm, const FzAstNode* pAstNode) {
     }
 }
 
-static void compileIntegral(EzMachine* pVm, const FzAstNode* pAstNode) {
+static void compileBoundedSubProgram(EzMachine* pVm, const FzAstNode* pAstNode, EzOpCode iOpCode) {
     VlistNode* pArg1st = pAstNode->uData.sFunctionCall.pListArguments->pHead;
     VlistNode* pArg2nd = pArg1st->pNext;
     VlistNode* pArg3rd = pArg2nd->pNext;
@@ -328,7 +339,7 @@ static void compileIntegral(EzMachine* pVm, const FzAstNode* pAstNode) {
     compile(pVm, (const FzAstNode *)pArg2nd->pData);
     compile(pVm, (const FzAstNode *)pArg3rd->pData);
 
-    iInstIndex = addInstructionSubProgram(pVm, EZOP_INT, iVarIndex);
+    iInstIndex = addInstructionSubProgram(pVm, iOpCode, iVarIndex);
     iStart = pVm->iInstructionCur;
     compile(pVm, (const FzAstNode *)pArg4th->pData);
 

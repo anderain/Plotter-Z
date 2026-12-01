@@ -146,6 +146,9 @@ int main(int argc, char* argv[]) {
             case EZRT_ERR_INTEGRATION_TIMEOUT:
                 printf("INTEGRATION_TIMEOUT\n");
                 break;
+            case EZRT_ERR_SERIES_TIMEOUT:
+                printf("SERIES_TIMEOUT\n");
+                break;
         }
     }
 
