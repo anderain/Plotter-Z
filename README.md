@@ -276,4 +276,4 @@ Requires **CodeWarrior IDE for Palm**. Open the `*.mcp` project file and build.
 Requires the **fx-9860G SDK**. Open the `*.g1w` project file and build.
 
 ## License
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](LICENSE).
