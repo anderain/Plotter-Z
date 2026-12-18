@@ -127,6 +127,7 @@ The project is divided into several modules:
 |-----------|---------|
 | `formula-z` | String expression parser |
 | `evaluator-z` | Micro VM for numerical evaluation |
+| `interpreter-z` | BASIC-like control-flow interpreter and canvas plotter |
 | `renderer-z` | AST to render tree conversion |
 | `plotter-z` | Platform-specific app frontends |
 
@@ -183,6 +184,16 @@ ADD
 FUNC        sqr
 FUNC        sin
 Result = 0.786749
+```
+
+### Interpreter-Z
+This module compiles a simple line-oriented BASIC-like language into fixed-size IZ control-flow instructions and EZ expression instructions. Numerical expressions are evaluated by evaluator-z; the interpreter adds scalar variables, global arrays, subroutines with recursion, loops, a one-bit canvas and plotting commands.
+
+Supported statements include `dim`, `array`, `set`/`get`, assignment, `if`/`elseif`/`else`/`endif`, `while`/`endwhile`, `for`/`next`, `sub`/`endsub`/`gosub`, `break`, `return`, `stop`, `point`, `line` and `clr`. The binary format has a 64-byte header followed by 16-byte IZ and EZ instruction blocks.
+
+Run tests with `make iz-test` and:
+```sh
+python run-iz-test.py
 ```
 
 ### Renderer-Z

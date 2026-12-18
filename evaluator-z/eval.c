@@ -317,7 +317,7 @@ static void EzMachine_Function (EzMachine* pVm, PzFuncIndex iFuncIndex) {
     }
 }
 
-static void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd);
+void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd);
 
 static PZ_FLOAT EzMachine_EvalAt(EzMachine* pVm, int iBegin, int iEnd,
                                  int iVarIndex, PZ_FLOAT fX, int iBase) {
@@ -425,7 +425,7 @@ static PZ_FLOAT EzMachine_Series(EzMachine* pVm, int iSubBegin, int iSubEnd,
     return fAcc;
 }
 
-static void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd) {
+void EzMachine_ExecRange(EzMachine* pVm, int iBegin, int iEnd) {
     int i;
     PZ_FLOAT fLeft, fRight, fResult;
 

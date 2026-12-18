@@ -27,6 +27,10 @@ RZ_SRC_PATH		= renderer-z
 RZ_OBJS			= transform.o render.o
 RZ_TEST_EXE		= rz-test.exe
 #----------------------------------------------------
+IZ_SRC_PATH		= interpreter-z
+IZ_OBJS			= iz-parser.o iz-compiler.o iz-binary.o iz-canvas.o iz-vm.o
+IZ_TEST_EXE		= iz-test.exe
+#----------------------------------------------------
 SDL_PATH		= plotter-z/sdl/sdl
 PZ_LD_FLAGS		= -L$(SDL_PATH)/lib -lmingw32 -lSDLmain -lSDL
 PZ_SDL_OBJS		= pz-sdl.o
@@ -72,6 +76,9 @@ ez-ia-test: $(EZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) ez-ia-test-main.o
 
 rz-test: $(RZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) rz-test-main.o
 	$(LD) $(RZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) rz-test-main.o -o $(RZ_TEST_EXE)
+
+iz-test: $(IZ_OBJS) $(EZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) iz-test-main.o
+	$(LD) $(IZ_OBJS) $(EZ_OBJS) $(FZ_OBJS) $(COMMON_OBJS) iz-test-main.o -o $(IZ_TEST_EXE)
 
 #====================================================
 # * Target: Common Files
@@ -128,8 +135,29 @@ rz-test-main.o: $(RZ_SRC_PATH)/rz-test-main.c $(RZ_SRC_PATH)/rz.h
 	$(CC) $(C_FLAGS) -DIS_TEST_PROGRAM $(RZ_SRC_PATH)/rz-test-main.c -o rz-test-main.o
 
 #====================================================
+# * Interpreter-Z Files
+#====================================================
+iz-parser.o: $(IZ_SRC_PATH)/iz-parser.c $(IZ_SRC_PATH)/iz-parser.h $(IZ_SRC_PATH)/iz.h
+	$(CC) $(C_FLAGS) $(IZ_SRC_PATH)/iz-parser.c -o iz-parser.o
+
+iz-compiler.o: $(IZ_SRC_PATH)/iz-compiler.c $(IZ_SRC_PATH)/iz-parser.h $(IZ_SRC_PATH)/iz.h
+	$(CC) $(C_FLAGS) $(IZ_SRC_PATH)/iz-compiler.c -o iz-compiler.o
+
+iz-binary.o: $(IZ_SRC_PATH)/iz-binary.c $(IZ_SRC_PATH)/iz.h
+	$(CC) $(C_FLAGS) $(IZ_SRC_PATH)/iz-binary.c -o iz-binary.o
+
+iz-canvas.o: $(IZ_SRC_PATH)/iz-canvas.c $(IZ_SRC_PATH)/iz.h
+	$(CC) $(C_FLAGS) $(IZ_SRC_PATH)/iz-canvas.c -o iz-canvas.o
+
+iz-vm.o: $(IZ_SRC_PATH)/iz-vm.c $(IZ_SRC_PATH)/iz.h
+	$(CC) $(C_FLAGS) $(IZ_SRC_PATH)/iz-vm.c -o iz-vm.o
+
+iz-test-main.o: $(IZ_SRC_PATH)/iz-test-main.c $(IZ_SRC_PATH)/iz.h
+	$(CC) $(C_FLAGS) -DIS_TEST_PROGRAM $(IZ_SRC_PATH)/iz-test-main.c -o iz-test-main.o
+
+#====================================================
 # * Clean
 #====================================================
 .PHONY: clean
 clean:
-	rm *.o $(FZ_TEST_EXE) $(EZ_TEST_EXE) $(RZ_TEST_EXE) $(PZ_SDL_EXE) $(INSPECTOR_EXE)
+	rm *.o $(FZ_TEST_EXE) $(EZ_TEST_EXE) $(RZ_TEST_EXE) $(IZ_TEST_EXE) $(PZ_SDL_EXE) $(INSPECTOR_EXE)

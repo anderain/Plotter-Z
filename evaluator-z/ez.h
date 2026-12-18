@@ -148,6 +148,7 @@ int                 EzMachine_GetVariableIndexByView(EzMachine* pVm, const Strin
 void                EzMachine_SetVariableByIndex    (EzMachine* pVm, int iIndex, PZ_FLOAT fValue);
 PZ_FLOAT            EzMachine_GetVariableByIndex    (EzMachine* pVm, int iIndex);
 PZ_FLOAT            EzMachine_Eval                  (EzMachine* pVm);
+void                EzMachine_ExecRange            (EzMachine* pVm, int iBegin, int iEnd);
 
 EzIaMachine*        EzIaMachine_CreateFrom          (const EzMachine* pVm);
 void                EzIaMachine_Destroy             (EzIaMachine* pIaVm);
